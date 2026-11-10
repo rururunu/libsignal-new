@@ -4,6 +4,8 @@
 //
 
 import type { ReadonlyDeep } from 'type-fest';
+import type { Bytes } from '@signalapp/types';
+
 import * as Native from './Native.js';
 import {
   cdsiLookup,
@@ -35,19 +37,21 @@ export * from './net/Chat.js';
 export * from './net/chat/AuthAccountsService.js';
 export * from './net/chat/AuthBackupsService.js';
 export * from './net/chat/AuthDevicesService.js';
+export * from './net/chat/AuthDonationsService.js';
 export * from './net/chat/AuthKeysService.js';
 export * from './net/chat/AuthMessagesService.js';
 export * from './net/chat/AuthPaymentsService.js';
 export * from './net/chat/AuthStickersService.js';
 export * from './net/chat/AuthUsernamesService.js';
+export * from './net/chat/PurchaseTypes.js';
 export * from './net/chat/UnauthBackupsService.js';
 export * from './net/chat/UnauthCallQualityService.js';
 export * from './net/chat/UnauthCredentialsService.js';
 export * from './net/chat/UnauthKeysService.js';
 export * from './net/chat/UnauthLoginPurchaseService.js';
-
 export * from './net/chat/UnauthMessagesService.js';
 export * from './net/chat/UnauthProfilesService.js';
+export * from './net/chat/UnauthSubscriptionsService.js';
 export * from './net/chat/UnauthUsernamesService.js';
 
 export * from './net/Registration.js';
@@ -83,7 +87,7 @@ export type ChatRequest = Readonly<{
   verb: string;
   path: string;
   headers: ReadonlyArray<[string, string]>;
-  body?: Uint8Array<ArrayBuffer>;
+  body?: Bytes;
   timeoutMillis?: number;
 }>;
 
@@ -134,7 +138,7 @@ export type NetConstructorOptions = Readonly<
       TESTING_localServer_cdsiPort: number;
       TESTING_localServer_svr2Port: number;
       TESTING_localServer_svrBPort: number;
-      TESTING_localServer_rootCertificateDer: Uint8Array<ArrayBuffer>;
+      TESTING_localServer_rootCertificateDer: Bytes;
       TESTING_localServer_httpVersion?: 1 | 2;
     }
 >;

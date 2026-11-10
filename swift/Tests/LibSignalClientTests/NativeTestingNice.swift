@@ -47,6 +47,60 @@ extension SignalBorrowedSliceOfMySimpleTestEnumFfiArg: SignalBorrowedSliceOf {
 
 }
 
+extension SignalBorrowedSliceOfPairOfCStringPtrCStringPtr: SignalBorrowedSliceOf {
+
+    public typealias Element = SignalPairOfCStringPtrCStringPtr
+
+    public init(
+        generic_base: SignalType_ConstPointer_SignalPairOfCStringPtrCStringPtr?,
+        generic_length: size_t,
+    ) {
+        self.init(
+            base: generic_base,
+            length: generic_length,
+
+        )
+    }
+
+    public var generic_base: SignalType_ConstPointer_SignalPairOfCStringPtrCStringPtr? {
+        get { self.base }
+        set { base = newValue }
+    }
+
+    public var generic_length: size_t {
+        get { self.length }
+        set { length = newValue }
+    }
+
+}
+
+extension SignalBorrowedSliceOfPairOfCStringPtrMySimpleTestEnumFfiArg: SignalBorrowedSliceOf {
+
+    public typealias Element = SignalPairOfCStringPtrMySimpleTestEnumFfiArg
+
+    public init(
+        generic_base: SignalType_ConstPointer_SignalPairOfCStringPtrMySimpleTestEnumFfiArg?,
+        generic_length: size_t,
+    ) {
+        self.init(
+            base: generic_base,
+            length: generic_length,
+
+        )
+    }
+
+    public var generic_base: SignalType_ConstPointer_SignalPairOfCStringPtrMySimpleTestEnumFfiArg? {
+        get { self.base }
+        set { base = newValue }
+    }
+
+    public var generic_length: size_t {
+        get { self.length }
+        set { length = newValue }
+    }
+
+}
+
 extension SignalCPromiseRawPointer: SignalCPromise {
 
     public typealias Result = SignalType_ConstPointer_void?
@@ -500,6 +554,40 @@ extension SignalOwnedBufferOfMaxAlignedMySimpleTestEnumFfiResult: SignalOwnedBuf
 
 }
 
+extension SignalOwnedBufferOfMaxAlignedPairOfCStringPtrMySimpleTestEnumFfiResult: SignalOwnedBufferOfMaxAligned {
+
+    public typealias Element = SignalPairOfCStringPtrMySimpleTestEnumFfiResult
+
+    public init(
+        generic_base: SignalType_MutPointer_SignalPairOfCStringPtrMySimpleTestEnumFfiResult?,
+        generic_length: size_t,
+        generic_size_bytes: size_t,
+    ) {
+        self.init(
+            base: generic_base,
+            length: generic_length,
+            size_bytes: generic_size_bytes,
+
+        )
+    }
+
+    public var generic_base: SignalType_MutPointer_SignalPairOfCStringPtrMySimpleTestEnumFfiResult? {
+        get { self.base }
+        set { base = newValue }
+    }
+
+    public var generic_length: size_t {
+        get { self.length }
+        set { length = newValue }
+    }
+
+    public var generic_size_bytes: size_t {
+        get { self.size_bytes }
+        set { size_bytes = newValue }
+    }
+
+}
+
 extension SignalOwnedBufferOfMaxAlignedPairOfi32OwnedBuffer: SignalOwnedBufferOfMaxAligned {
 
     public typealias Element = SignalPairOfi32OwnedBuffer
@@ -602,36 +690,60 @@ extension SignalOwnedBufferOfMaxAlignedChargeFailureFfiResult: SignalOwnedBuffer
 
 }
 
-extension SignalOwnedBufferOfMaxAlignedDeviceCapabilityInternalFfiResult: SignalOwnedBufferOfMaxAligned {
+extension SignalPairOfCStringPtrMySimpleTestEnumFfiArg: SignalPairOf {
 
-    public typealias Element = SignalDeviceCapabilityInternalFfiResult
+    public typealias First = SignalCStringPtr?
+
+    public typealias Second = SignalMySimpleTestEnumFfiArg
 
     public init(
-        generic_base: SignalType_MutPointer_SignalDeviceCapabilityInternalFfiResult?,
-        generic_length: size_t,
-        generic_size_bytes: size_t,
+        generic_first: SignalCStringPtr?,
+        generic_second: SignalMySimpleTestEnumFfiArg,
     ) {
         self.init(
-            base: generic_base,
-            length: generic_length,
-            size_bytes: generic_size_bytes,
+            first: generic_first,
+            second: generic_second,
 
         )
     }
 
-    public var generic_base: SignalType_MutPointer_SignalDeviceCapabilityInternalFfiResult? {
-        get { self.base }
-        set { base = newValue }
+    public var generic_first: SignalCStringPtr? {
+        get { self.first }
+        set { first = newValue }
     }
 
-    public var generic_length: size_t {
-        get { self.length }
-        set { length = newValue }
+    public var generic_second: SignalMySimpleTestEnumFfiArg {
+        get { self.second }
+        set { second = newValue }
     }
 
-    public var generic_size_bytes: size_t {
-        get { self.size_bytes }
-        set { size_bytes = newValue }
+}
+
+extension SignalPairOfCStringPtrMySimpleTestEnumFfiResult: SignalPairOf {
+
+    public typealias First = SignalCStringPtr?
+
+    public typealias Second = SignalMySimpleTestEnumFfiResult
+
+    public init(
+        generic_first: SignalCStringPtr?,
+        generic_second: SignalMySimpleTestEnumFfiResult,
+    ) {
+        self.init(
+            first: generic_first,
+            second: generic_second,
+
+        )
+    }
+
+    public var generic_first: SignalCStringPtr? {
+        get { self.first }
+        set { first = newValue }
+    }
+
+    public var generic_second: SignalMySimpleTestEnumFfiResult {
+        get { self.second }
+        set { second = newValue }
     }
 
 }
@@ -766,6 +878,132 @@ internal enum FixedByteArrayHelper64: FixedByteArrayHelper {
     }
 }
 
+internal enum FixedByteArrayHelper153: FixedByteArrayHelper {
+    public typealias Ffi = (
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8
+    )
+    public static func count() -> Int {
+        153
+    }
+    public static func emptyFfi() -> Ffi {
+        (
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0
+        )
+    }
+}
+
+internal enum FixedByteArrayHelper329: FixedByteArrayHelper {
+    public typealias Ffi = (
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8
+    )
+    public static func count() -> Int {
+        329
+    }
+    public static func emptyFfi() -> Ffi {
+        (
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0
+        )
+    }
+}
+
+internal enum FixedByteArrayHelper473: FixedByteArrayHelper {
+    public typealias Ffi = (
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+        UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8
+    )
+    public static func count() -> Int {
+        473
+    }
+    public static func emptyFfi() -> Ffi {
+        (
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0
+        )
+    }
+}
+
 internal struct CheckSvrCredentialsArgs {
     var number: String
     var passwords: [String]
@@ -805,12 +1043,24 @@ internal enum CopyBackupMediaOut {
     case credentialRejectedWithoutAppropriateServerInfo
 }
 
+internal struct CreateDonationPermitsArgs {
+    var requestContext: DonationPermitRequestContext
+    var serverParams: ServerPublicParamsSerialized
+
+}
+
+internal enum CreateDonationPermitsOut {
+    case success([DonationPermit])
+    case unexpectedError(contains: String)
+}
+
 internal struct CreateLoginReceiptCredentialArgs {
     var paymentProcessor: PaymentProvider
     var purchaseIdentifier: String
     var receiptCredentialRequestContext: ReceiptCredentialRequestContext
     var serverParams: ServerPublicParamsSerialized
     var purchaseTime: Date
+    var expectedLevel: LoginReceiptLevel
 
 }
 
@@ -853,6 +1103,11 @@ internal enum GenerateTotpKeyOut {
     case tooManyMfaKeys
 }
 
+internal enum GetCapabilitiesOut {
+    case success([DeviceCapability])
+    case malformed
+}
+
 internal enum GetCdnCredentialsOut {
     case success(BackupCdnCredentials)
     case credentialRejected
@@ -862,6 +1117,11 @@ internal enum GetCdnCredentialsOut {
 internal struct GetDevicesOut {
     var devices: [LinkedDevice]
 
+}
+
+internal enum GetEntitlementsOut {
+    case success(AccountEntitlements)
+    case malformed
 }
 
 internal enum GetMediaBackupInfoOut {
@@ -876,9 +1136,34 @@ internal enum GetMessageBackupInfoOut {
     case missingResponse
 }
 
+internal struct GetProfileKeyCredentialArgs {
+    var profileKeyRequestContext: ProfileKeyCredentialRequestContext
+    var serverParams: ServerPublicParamsSerialized
+
+}
+
+internal enum GetProfileKeyCredentialOut {
+    case success(ExpiringProfileKeyCredential)
+    case unexpectedError(contains: String)
+    case explicitError(ProfileKeyCredentialRequestError)
+}
+
 internal enum GetStickerUploadFormsOut {
     case success(GetStickerUploadFormsResponse)
     case invalid
+}
+
+internal struct GetSubscriptionReceiptCredentialArgs {
+    var subscriberId: Data
+    var receiptCredentialRequestContext: ReceiptCredentialRequestContext
+    var serverParams: ServerPublicParamsSerialized
+
+}
+
+internal enum GetSubscriptionReceiptCredentialOut {
+    case success(ReceiptCredential)
+    case unexpectedError(contains: String)
+    case explicitError(ReceiptCredentialError)
 }
 
 internal enum GetSvrBCredentialsOut {
@@ -1001,6 +1286,11 @@ internal struct MyTestStruct {
 
 }
 
+internal enum ProfileKeyCredentialRequestError {
+    case authFailed
+    case profileNotFound
+}
+
 internal enum ReceiptCredentialError {
     case paymentStillProcessing
     case paymentRequired(chargeFailure: [ChargeFailure])
@@ -1013,6 +1303,19 @@ internal enum RedeemBackupReceiptOut {
     case invalidReceipt
     case missingBackupId
     case missingResponse
+}
+
+internal struct RedeemDonationReceiptArgs {
+    var presentation: ReceiptCredentialPresentation
+    var visibility: BadgeVisibility
+
+}
+
+internal enum RedeemDonationReceiptOut {
+    case success
+    case invalidReceipt
+    case alreadyRedeemed
+    case unexpectedError(contains: String)
 }
 
 internal struct RemoveDeviceArgs {
@@ -1033,6 +1336,13 @@ internal enum RemoveMfaKeyOut {
     case success
 }
 
+internal struct ReportMessageArgs {
+    var source: Aci
+    var messageGuid: UUID
+    var reportSpamToken: Data
+
+}
+
 internal struct ReserveUsernameHashArgs {
     var usernames: [Data]
 
@@ -1049,7 +1359,7 @@ internal struct ServerPublicParamsSerialized {
 }
 
 internal struct SetCapabilitiesArgs {
-    var capabilities: [DeviceCapabilityInternal]
+    var capabilities: [DeviceCapability]
 
 }
 
@@ -1141,7 +1451,30 @@ internal struct TestingAnySignedPreKey {
 
 }
 
+extension ProfileKeyCredentialRequestError: Equatable {}
+
 extension ReceiptCredentialError: Equatable {}
+
+internal enum DerivedReturnConverterBadgeVisibility: NiceReturnConverter {
+    typealias NiceReturn = BadgeVisibility
+    typealias FfiReturn = SignalBadgeVisibilityFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalBadgeVisibilityFfiResult(0)
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue
+        switch ffiTag {
+        case SignalBadgeVisibilityFfiResultDoNotSet:
+            return BadgeVisibility.doNotSet
+        case SignalBadgeVisibilityFfiResultSetVisible:
+            return BadgeVisibility.setVisible
+        case SignalBadgeVisibilityFfiResultSetPrimary:
+            return BadgeVisibility.setPrimary
+        default:
+            throw SignalError.internalError("Unexpected enum tag for BadgeVisibility: \(ffiTag)")
+        }
+    }
+}
 
 internal enum DerivedReturnConverterBridgeCopyBackupMediaItem: NiceReturnConverter {
     typealias NiceReturn = BridgeCopyBackupMediaItem
@@ -1462,6 +1795,58 @@ internal enum DerivedReturnConverterCopyBackupMediaOut: NiceReturnConverter {
     }
 }
 
+internal enum DerivedReturnConverterCreateDonationPermitsArgs: NiceReturnConverter {
+    typealias NiceReturn = CreateDonationPermitsArgs
+    typealias FfiReturn = SignalCreateDonationPermitsArgsFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalCreateDonationPermitsArgsFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+
+        let request_context = Result {
+            try ByteArrayConverter<DonationPermitRequestContext>.convertReturn(consuming: ffiValue.request_context)
+        }
+        let server_params = Result {
+            try DerivedReturnConverterServerPublicParamsSerialized.convertReturn(consuming: ffiValue.server_params)
+        }
+
+        return CreateDonationPermitsArgs(
+            requestContext: try request_context.get(),
+            serverParams: try server_params.get()
+        )
+    }
+}
+
+internal enum DerivedReturnConverterCreateDonationPermitsOut: NiceReturnConverter {
+    typealias NiceReturn = CreateDonationPermitsOut
+    typealias FfiReturn = SignalCreateDonationPermitsOutFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalCreateDonationPermitsOutFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue.tag
+        switch ffiTag {
+        case SignalCreateDonationPermitsOutFfiResultSuccess:
+            let _0 = Result {
+                try ArrayReturnConverter<ByteArrayConverter<DonationPermit>, SignalOwnedBufferOfMaxAlignedOwnedBuffer>
+                    .convertReturn(
+                        consuming: ffiValue.success._0
+                    )
+            }
+            return CreateDonationPermitsOut.success(try _0.get())
+        case SignalCreateDonationPermitsOutFfiResultUnexpectedError:
+            let contains = Result {
+                try StringConverter.convertReturn(
+                    consuming: ffiValue.unexpected_error.contains
+                )
+            }
+            return CreateDonationPermitsOut.unexpectedError(contains: try contains.get())
+        default:
+            throw SignalError.internalError("Unexpected enum tag for CreateDonationPermitsOut: \(ffiTag)")
+        }
+    }
+}
+
 internal enum DerivedReturnConverterCreateLoginReceiptCredentialArgs: NiceReturnConverter {
     typealias NiceReturn = CreateLoginReceiptCredentialArgs
     typealias FfiReturn = SignalCreateLoginReceiptCredentialArgsFfiResult
@@ -1483,13 +1868,17 @@ internal enum DerivedReturnConverterCreateLoginReceiptCredentialArgs: NiceReturn
             try DerivedReturnConverterServerPublicParamsSerialized.convertReturn(consuming: ffiValue.server_params)
         }
         let purchase_time = Result { try TimestampConverter.convertReturn(consuming: ffiValue.purchase_time) }
+        let expected_level = Result {
+            try DerivedReturnConverterLoginReceiptLevel.convertReturn(consuming: ffiValue.expected_level)
+        }
 
         return CreateLoginReceiptCredentialArgs(
             paymentProcessor: try payment_processor.get(),
             purchaseIdentifier: try purchase_identifier.get(),
             receiptCredentialRequestContext: try receipt_credential_request_context.get(),
             serverParams: try server_params.get(),
-            purchaseTime: try purchase_time.get()
+            purchaseTime: try purchase_time.get(),
+            expectedLevel: try expected_level.get()
         )
     }
 }
@@ -1554,35 +1943,6 @@ internal enum DerivedReturnConverterDeleteBackupMediaOut: NiceReturnConverter {
             return DeleteBackupMediaOut.credentialRejectedWithoutAppropriateServerInfo
         default:
             throw SignalError.internalError("Unexpected enum tag for DeleteBackupMediaOut: \(ffiTag)")
-        }
-    }
-}
-
-internal enum DerivedReturnConverterDeviceCapabilityInternal: NiceReturnConverter {
-    typealias NiceReturn = DeviceCapabilityInternal
-    typealias FfiReturn = SignalDeviceCapabilityInternalFfiResult
-    static func emptyFfiReturn() -> FfiReturn {
-        SignalDeviceCapabilityInternalFfiResult(0)
-    }
-    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
-        let ffiTag = ffiValue
-        switch ffiTag {
-        case SignalDeviceCapabilityInternalFfiResultStorage:
-            return DeviceCapabilityInternal.storage
-        case SignalDeviceCapabilityInternalFfiResultTransfer:
-            return DeviceCapabilityInternal.transfer
-        case SignalDeviceCapabilityInternalFfiResultAttachmentBackfill:
-            return DeviceCapabilityInternal.attachmentBackfill
-        case SignalDeviceCapabilityInternalFfiResultSparsePostQuantumRatchet:
-            return DeviceCapabilityInternal.sparsePostQuantumRatchet
-        case SignalDeviceCapabilityInternalFfiResultProfilesV2:
-            return DeviceCapabilityInternal.profilesV2
-        case SignalDeviceCapabilityInternalFfiResultUsernameChangeSyncMessage:
-            return DeviceCapabilityInternal.usernameChangeSyncMessage
-        case SignalDeviceCapabilityInternalFfiResultOptionalPhoneNumber:
-            return DeviceCapabilityInternal.optionalPhoneNumber
-        default:
-            throw SignalError.internalError("Unexpected enum tag for DeviceCapabilityInternal: \(ffiTag)")
         }
     }
 }
@@ -1686,6 +2046,33 @@ internal enum DerivedReturnConverterGenerateTotpKeyOut: NiceReturnConverter {
     }
 }
 
+internal enum DerivedReturnConverterGetCapabilitiesOut: NiceReturnConverter {
+    typealias NiceReturn = GetCapabilitiesOut
+    typealias FfiReturn = SignalGetCapabilitiesOutFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalGetCapabilitiesOutFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue.tag
+        switch ffiTag {
+        case SignalGetCapabilitiesOutFfiResultSuccess:
+            let _0 = Result {
+                try ArrayReturnConverter<
+                    DerivedReturnConverterDeviceCapabilityInternal,
+                    SignalOwnedBufferOfMaxAlignedDeviceCapabilityInternalFfiResult
+                >.convertReturn(
+                    consuming: ffiValue.success._0
+                )
+            }
+            return GetCapabilitiesOut.success(try _0.get())
+        case SignalGetCapabilitiesOutFfiResultMalformed:
+            return GetCapabilitiesOut.malformed
+        default:
+            throw SignalError.internalError("Unexpected enum tag for GetCapabilitiesOut: \(ffiTag)")
+        }
+    }
+}
+
 internal enum DerivedReturnConverterGetCdnCredentialsOut: NiceReturnConverter {
     typealias NiceReturn = GetCdnCredentialsOut
     typealias FfiReturn = SignalGetCdnCredentialsOutFfiResult
@@ -1727,6 +2114,30 @@ internal enum DerivedReturnConverterGetDevicesOut: NiceReturnConverter {
         }
 
         return GetDevicesOut(devices: try devices.get())
+    }
+}
+
+internal enum DerivedReturnConverterGetEntitlementsOut: NiceReturnConverter {
+    typealias NiceReturn = GetEntitlementsOut
+    typealias FfiReturn = SignalGetEntitlementsOutFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalGetEntitlementsOutFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue.tag
+        switch ffiTag {
+        case SignalGetEntitlementsOutFfiResultSuccess:
+            let _0 = Result {
+                try DerivedReturnConverterAccountEntitlements.convertReturn(
+                    consuming: ffiValue.success._0
+                )
+            }
+            return GetEntitlementsOut.success(try _0.get())
+        case SignalGetEntitlementsOutFfiResultMalformed:
+            return GetEntitlementsOut.malformed
+        default:
+            throw SignalError.internalError("Unexpected enum tag for GetEntitlementsOut: \(ffiTag)")
+        }
     }
 }
 
@@ -1782,6 +2193,65 @@ internal enum DerivedReturnConverterGetMessageBackupInfoOut: NiceReturnConverter
     }
 }
 
+internal enum DerivedReturnConverterGetProfileKeyCredentialArgs: NiceReturnConverter {
+    typealias NiceReturn = GetProfileKeyCredentialArgs
+    typealias FfiReturn = SignalGetProfileKeyCredentialArgsFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalGetProfileKeyCredentialArgsFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+
+        let profile_key_request_context = Result {
+            try FixedLengthSerializedConverter<ProfileKeyCredentialRequestContext, FixedByteArrayHelper473>
+                .convertReturn(consuming: ffiValue.profile_key_request_context)
+        }
+        let server_params = Result {
+            try DerivedReturnConverterServerPublicParamsSerialized.convertReturn(consuming: ffiValue.server_params)
+        }
+
+        return GetProfileKeyCredentialArgs(
+            profileKeyRequestContext: try profile_key_request_context.get(),
+            serverParams: try server_params.get()
+        )
+    }
+}
+
+internal enum DerivedReturnConverterGetProfileKeyCredentialOut: NiceReturnConverter {
+    typealias NiceReturn = GetProfileKeyCredentialOut
+    typealias FfiReturn = SignalGetProfileKeyCredentialOutFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalGetProfileKeyCredentialOutFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue.tag
+        switch ffiTag {
+        case SignalGetProfileKeyCredentialOutFfiResultSuccess:
+            let _0 = Result {
+                try FixedLengthSerializedConverter<ExpiringProfileKeyCredential, FixedByteArrayHelper153>.convertReturn(
+                    consuming: ffiValue.success._0
+                )
+            }
+            return GetProfileKeyCredentialOut.success(try _0.get())
+        case SignalGetProfileKeyCredentialOutFfiResultUnexpectedError:
+            let contains = Result {
+                try StringConverter.convertReturn(
+                    consuming: ffiValue.unexpected_error.contains
+                )
+            }
+            return GetProfileKeyCredentialOut.unexpectedError(contains: try contains.get())
+        case SignalGetProfileKeyCredentialOutFfiResultExplicitError:
+            let _0 = Result {
+                try DerivedReturnConverterProfileKeyCredentialRequestError.convertReturn(
+                    consuming: ffiValue.explicit_error._0
+                )
+            }
+            return GetProfileKeyCredentialOut.explicitError(try _0.get())
+        default:
+            throw SignalError.internalError("Unexpected enum tag for GetProfileKeyCredentialOut: \(ffiTag)")
+        }
+    }
+}
+
 internal enum DerivedReturnConverterGetStickerUploadFormsOut: NiceReturnConverter {
     typealias NiceReturn = GetStickerUploadFormsOut
     typealias FfiReturn = SignalGetStickerUploadFormsOutFfiResult
@@ -1802,6 +2272,68 @@ internal enum DerivedReturnConverterGetStickerUploadFormsOut: NiceReturnConverte
             return GetStickerUploadFormsOut.invalid
         default:
             throw SignalError.internalError("Unexpected enum tag for GetStickerUploadFormsOut: \(ffiTag)")
+        }
+    }
+}
+
+internal enum DerivedReturnConverterGetSubscriptionReceiptCredentialArgs: NiceReturnConverter {
+    typealias NiceReturn = GetSubscriptionReceiptCredentialArgs
+    typealias FfiReturn = SignalGetSubscriptionReceiptCredentialArgsFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalGetSubscriptionReceiptCredentialArgsFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+
+        let subscriber_id = Result { try DataConverter.convertReturn(consuming: ffiValue.subscriber_id) }
+        let receipt_credential_request_context = Result {
+            try ByteArrayConverter<ReceiptCredentialRequestContext>.convertReturn(
+                consuming: ffiValue.receipt_credential_request_context
+            )
+        }
+        let server_params = Result {
+            try DerivedReturnConverterServerPublicParamsSerialized.convertReturn(consuming: ffiValue.server_params)
+        }
+
+        return GetSubscriptionReceiptCredentialArgs(
+            subscriberId: try subscriber_id.get(),
+            receiptCredentialRequestContext: try receipt_credential_request_context.get(),
+            serverParams: try server_params.get()
+        )
+    }
+}
+
+internal enum DerivedReturnConverterGetSubscriptionReceiptCredentialOut: NiceReturnConverter {
+    typealias NiceReturn = GetSubscriptionReceiptCredentialOut
+    typealias FfiReturn = SignalGetSubscriptionReceiptCredentialOutFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalGetSubscriptionReceiptCredentialOutFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue.tag
+        switch ffiTag {
+        case SignalGetSubscriptionReceiptCredentialOutFfiResultSuccess:
+            let _0 = Result {
+                try ByteArrayConverter<ReceiptCredential>.convertReturn(
+                    consuming: ffiValue.success._0
+                )
+            }
+            return GetSubscriptionReceiptCredentialOut.success(try _0.get())
+        case SignalGetSubscriptionReceiptCredentialOutFfiResultUnexpectedError:
+            let contains = Result {
+                try StringConverter.convertReturn(
+                    consuming: ffiValue.unexpected_error.contains
+                )
+            }
+            return GetSubscriptionReceiptCredentialOut.unexpectedError(contains: try contains.get())
+        case SignalGetSubscriptionReceiptCredentialOutFfiResultExplicitError:
+            let _0 = Result {
+                try DerivedReturnConverterReceiptCredentialError.convertReturn(
+                    consuming: ffiValue.explicit_error._0
+                )
+            }
+            return GetSubscriptionReceiptCredentialOut.explicitError(try _0.get())
+        default:
+            throw SignalError.internalError("Unexpected enum tag for GetSubscriptionReceiptCredentialOut: \(ffiTag)")
         }
     }
 }
@@ -1917,6 +2449,25 @@ internal enum DerivedReturnConverterListMfaKeysOut: NiceReturnConverter {
             return ListMfaKeysOut.success(try _0.get())
         default:
             throw SignalError.internalError("Unexpected enum tag for ListMfaKeysOut: \(ffiTag)")
+        }
+    }
+}
+
+internal enum DerivedReturnConverterLoginReceiptLevel: NiceReturnConverter {
+    typealias NiceReturn = LoginReceiptLevel
+    typealias FfiReturn = SignalLoginReceiptLevelFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalLoginReceiptLevelFfiResult(0)
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue
+        switch ffiTag {
+        case SignalLoginReceiptLevelFfiResultNormal:
+            return LoginReceiptLevel.normal
+        case SignalLoginReceiptLevelFfiResultSandbox:
+            return LoginReceiptLevel.sandbox
+        default:
+            throw SignalError.internalError("Unexpected enum tag for LoginReceiptLevel: \(ffiTag)")
         }
     }
 }
@@ -2201,6 +2752,25 @@ internal enum DerivedReturnConverterMyTestStruct: NiceReturnConverter {
     }
 }
 
+internal enum DerivedReturnConverterProfileKeyCredentialRequestError: NiceReturnConverter {
+    typealias NiceReturn = ProfileKeyCredentialRequestError
+    typealias FfiReturn = SignalProfileKeyCredentialRequestErrorFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalProfileKeyCredentialRequestErrorFfiResult(0)
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue
+        switch ffiTag {
+        case SignalProfileKeyCredentialRequestErrorFfiResultAuthFailed:
+            return ProfileKeyCredentialRequestError.authFailed
+        case SignalProfileKeyCredentialRequestErrorFfiResultProfileNotFound:
+            return ProfileKeyCredentialRequestError.profileNotFound
+        default:
+            throw SignalError.internalError("Unexpected enum tag for ProfileKeyCredentialRequestError: \(ffiTag)")
+        }
+    }
+}
+
 internal enum DerivedReturnConverterReceiptCredentialError: NiceReturnConverter {
     typealias NiceReturn = ReceiptCredentialError
     typealias FfiReturn = SignalReceiptCredentialErrorFfiResult
@@ -2250,6 +2820,55 @@ internal enum DerivedReturnConverterRedeemBackupReceiptOut: NiceReturnConverter 
             return RedeemBackupReceiptOut.missingResponse
         default:
             throw SignalError.internalError("Unexpected enum tag for RedeemBackupReceiptOut: \(ffiTag)")
+        }
+    }
+}
+
+internal enum DerivedReturnConverterRedeemDonationReceiptArgs: NiceReturnConverter {
+    typealias NiceReturn = RedeemDonationReceiptArgs
+    typealias FfiReturn = SignalRedeemDonationReceiptArgsFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalRedeemDonationReceiptArgsFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+
+        let presentation = Result {
+            try FixedLengthSerializedConverter<ReceiptCredentialPresentation, FixedByteArrayHelper329>.convertReturn(
+                consuming: ffiValue.presentation
+            )
+        }
+        let visibility = Result {
+            try DerivedReturnConverterBadgeVisibility.convertReturn(consuming: ffiValue.visibility)
+        }
+
+        return RedeemDonationReceiptArgs(presentation: try presentation.get(), visibility: try visibility.get())
+    }
+}
+
+internal enum DerivedReturnConverterRedeemDonationReceiptOut: NiceReturnConverter {
+    typealias NiceReturn = RedeemDonationReceiptOut
+    typealias FfiReturn = SignalRedeemDonationReceiptOutFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalRedeemDonationReceiptOutFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+        let ffiTag = ffiValue.tag
+        switch ffiTag {
+        case SignalRedeemDonationReceiptOutFfiResultSuccess:
+            return RedeemDonationReceiptOut.success
+        case SignalRedeemDonationReceiptOutFfiResultInvalidReceipt:
+            return RedeemDonationReceiptOut.invalidReceipt
+        case SignalRedeemDonationReceiptOutFfiResultAlreadyRedeemed:
+            return RedeemDonationReceiptOut.alreadyRedeemed
+        case SignalRedeemDonationReceiptOutFfiResultUnexpectedError:
+            let contains = Result {
+                try StringConverter.convertReturn(
+                    consuming: ffiValue.unexpected_error.contains
+                )
+            }
+            return RedeemDonationReceiptOut.unexpectedError(contains: try contains.get())
+        default:
+            throw SignalError.internalError("Unexpected enum tag for RedeemDonationReceiptOut: \(ffiTag)")
         }
     }
 }
@@ -2313,6 +2932,26 @@ internal enum DerivedReturnConverterRemoveMfaKeyOut: NiceReturnConverter {
         default:
             throw SignalError.internalError("Unexpected enum tag for RemoveMfaKeyOut: \(ffiTag)")
         }
+    }
+}
+
+internal enum DerivedReturnConverterReportMessageArgs: NiceReturnConverter {
+    typealias NiceReturn = ReportMessageArgs
+    typealias FfiReturn = SignalReportMessageArgsFfiResult
+    static func emptyFfiReturn() -> FfiReturn {
+        SignalReportMessageArgsFfiResult()
+    }
+    static func convertReturn(consuming ffiValue: FfiReturn) throws -> NiceReturn {
+
+        let source = Result { try AciConverter.convertReturn(consuming: ffiValue.source) }
+        let message_guid = Result { try UuidNiceConverter.convertReturn(consuming: ffiValue.message_guid) }
+        let report_spam_token = Result { try DataConverter.convertReturn(consuming: ffiValue.report_spam_token) }
+
+        return ReportMessageArgs(
+            source: try source.get(),
+            messageGuid: try message_guid.get(),
+            reportSpamToken: try report_spam_token.get()
+        )
     }
 }
 
@@ -3650,6 +4289,22 @@ internal enum NativeTestingNice {
         >.convertReturn(consuming: rawOutput)
 
     }
+    internal static func TESTING_CreateDonationPermitsTests() throws -> [GrpcTestCase<
+        CreateDonationPermitsArgs, CreateDonationPermitsOut
+    >] {
+        var rawOutput = GrpcTestCaseVecConverter<
+            DerivedReturnConverterCreateDonationPermitsArgs, DerivedReturnConverterCreateDonationPermitsOut
+        >.emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_create_donation_permits_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<
+            DerivedReturnConverterCreateDonationPermitsArgs, DerivedReturnConverterCreateDonationPermitsOut
+        >.convertReturn(consuming: rawOutput)
+
+    }
     internal static func TESTING_CreateLoginReceiptCredentialTests() throws -> [GrpcTestCase<
         CreateLoginReceiptCredentialArgs, CreateLoginReceiptCredentialOut
     >] {
@@ -3797,6 +4452,19 @@ internal enum NativeTestingNice {
         )
 
     }
+    internal static func TESTING_GetCapabilitiesTests() throws -> [GrpcTestCase<Void, GetCapabilitiesOut>] {
+        var rawOutput = GrpcTestCaseVecConverter<VoidConverter, DerivedReturnConverterGetCapabilitiesOut>
+            .emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_get_capabilities_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<VoidConverter, DerivedReturnConverterGetCapabilitiesOut>.convertReturn(
+            consuming: rawOutput
+        )
+
+    }
     internal static func TESTING_GetCurrencyConversionsTests() throws -> [GrpcTestCase<
         Void, CurrencyConversionsInternal
     >] {
@@ -3819,6 +4487,19 @@ internal enum NativeTestingNice {
             )
         )
         return try GrpcTestCaseVecConverter<VoidConverter, DerivedReturnConverterGetDevicesOut>.convertReturn(
+            consuming: rawOutput
+        )
+
+    }
+    internal static func TESTING_GetEntitlementsTests() throws -> [GrpcTestCase<Void, GetEntitlementsOut>] {
+        var rawOutput = GrpcTestCaseVecConverter<VoidConverter, DerivedReturnConverterGetEntitlementsOut>
+            .emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_get_entitlements_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<VoidConverter, DerivedReturnConverterGetEntitlementsOut>.convertReturn(
             consuming: rawOutput
         )
 
@@ -3862,6 +4543,22 @@ internal enum NativeTestingNice {
         )
 
     }
+    internal static func TESTING_GetProfileKeyCredentialTests() throws -> [GrpcTestCase<
+        GetProfileKeyCredentialArgs, GetProfileKeyCredentialOut
+    >] {
+        var rawOutput = GrpcTestCaseVecConverter<
+            DerivedReturnConverterGetProfileKeyCredentialArgs, DerivedReturnConverterGetProfileKeyCredentialOut
+        >.emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_get_profile_key_credential_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<
+            DerivedReturnConverterGetProfileKeyCredentialArgs, DerivedReturnConverterGetProfileKeyCredentialOut
+        >.convertReturn(consuming: rawOutput)
+
+    }
     internal static func TESTING_GetStickerUploadFormTests() throws -> [GrpcTestCase<Int32, GetStickerUploadFormsOut>] {
         var rawOutput = GrpcTestCaseVecConverter<
             IdentityResultConverter<Int32>, DerivedReturnConverterGetStickerUploadFormsOut
@@ -3873,6 +4570,24 @@ internal enum NativeTestingNice {
         )
         return try GrpcTestCaseVecConverter<
             IdentityResultConverter<Int32>, DerivedReturnConverterGetStickerUploadFormsOut
+        >.convertReturn(consuming: rawOutput)
+
+    }
+    internal static func TESTING_GetSubscriptionReceiptCredentialTests() throws -> [GrpcTestCase<
+        GetSubscriptionReceiptCredentialArgs, GetSubscriptionReceiptCredentialOut
+    >] {
+        var rawOutput = GrpcTestCaseVecConverter<
+            DerivedReturnConverterGetSubscriptionReceiptCredentialArgs,
+            DerivedReturnConverterGetSubscriptionReceiptCredentialOut
+        >.emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_get_subscription_receipt_credential_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<
+            DerivedReturnConverterGetSubscriptionReceiptCredentialArgs,
+            DerivedReturnConverterGetSubscriptionReceiptCredentialOut
         >.convertReturn(consuming: rawOutput)
 
     }
@@ -4194,6 +4909,22 @@ internal enum NativeTestingNice {
         )
 
     }
+    internal static func TESTING_RedeemDonationReceiptTests() throws -> [GrpcTestCase<
+        RedeemDonationReceiptArgs, RedeemDonationReceiptOut
+    >] {
+        var rawOutput = GrpcTestCaseVecConverter<
+            DerivedReturnConverterRedeemDonationReceiptArgs, DerivedReturnConverterRedeemDonationReceiptOut
+        >.emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_redeem_donation_receipt_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<
+            DerivedReturnConverterRedeemDonationReceiptArgs, DerivedReturnConverterRedeemDonationReceiptOut
+        >.convertReturn(consuming: rawOutput)
+
+    }
     internal static func TESTING_RemoveDeviceTests() throws -> [GrpcTestCase<RemoveDeviceArgs, RemoveDeviceOut>] {
         var rawOutput = GrpcTestCaseVecConverter<
             DerivedReturnConverterRemoveDeviceArgs, DerivedReturnConverterRemoveDeviceOut
@@ -4220,6 +4951,19 @@ internal enum NativeTestingNice {
         return try GrpcTestCaseVecConverter<
             DerivedReturnConverterRemoveMfaKeyArgs, DerivedReturnConverterRemoveMfaKeyOut
         >.convertReturn(consuming: rawOutput)
+
+    }
+    internal static func TESTING_ReportMessageTests() throws -> [GrpcTestCase<ReportMessageArgs, Void>] {
+        var rawOutput = GrpcTestCaseVecConverter<DerivedReturnConverterReportMessageArgs, VoidConverter>
+            .emptyFfiReturn()
+        try checkError(
+            SignalFfi.signal_testing_report_message_tests(
+                &rawOutput,
+            )
+        )
+        return try GrpcTestCaseVecConverter<DerivedReturnConverterReportMessageArgs, VoidConverter>.convertReturn(
+            consuming: rawOutput
+        )
 
     }
     internal static func TESTING_ReserveUsernameHashTests() throws -> [GrpcTestCase<
@@ -4723,6 +5467,90 @@ internal enum NativeTestingNice {
         }
 
     }
+    internal static func TESTING_conversion_MapStringMySimpleTestEnum_identity(
+        x: [String: MySimpleTestEnum],
+    ) throws -> [String: MySimpleTestEnum] {
+        try StringMapArgConverter<
+            DerivedArgConverterMySimpleTestEnum, SignalBorrowedSliceOfPairOfCStringPtrMySimpleTestEnumFfiArg,
+            SignalPairOfCStringPtrMySimpleTestEnumFfiArg
+        >.convertArgBorrowed(x) { xFfi in
+            var rawOutput = StringMapReturnConverter<
+                DerivedReturnConverterMySimpleTestEnum,
+                SignalOwnedBufferOfMaxAlignedPairOfCStringPtrMySimpleTestEnumFfiResult,
+                SignalPairOfCStringPtrMySimpleTestEnumFfiResult
+            >.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_map_string_my_simple_test_enum_identity(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try StringMapReturnConverter<
+                DerivedReturnConverterMySimpleTestEnum,
+                SignalOwnedBufferOfMaxAlignedPairOfCStringPtrMySimpleTestEnumFfiResult,
+                SignalPairOfCStringPtrMySimpleTestEnumFfiResult
+            >.convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_MapStringMySimpleTestEnum_to_string(
+        x: [String: MySimpleTestEnum],
+    ) throws -> String {
+        try StringMapArgConverter<
+            DerivedArgConverterMySimpleTestEnum, SignalBorrowedSliceOfPairOfCStringPtrMySimpleTestEnumFfiArg,
+            SignalPairOfCStringPtrMySimpleTestEnumFfiArg
+        >.convertArgBorrowed(x) { xFfi in
+            var rawOutput = StringConverter.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_map_string_my_simple_test_enum_to_string(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try StringConverter.convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_MapStringString_identity(
+        x: [String: String],
+    ) throws -> [String: String] {
+        try StringMapArgConverter<
+            StringConverter, SignalBorrowedSliceOfPairOfCStringPtrCStringPtr, SignalPairOfCStringPtrCStringPtr
+        >.convertArgBorrowed(x) { xFfi in
+            var rawOutput = StringMapReturnConverter<
+                StringConverter, SignalOwnedBufferOfMaxAlignedPairOfCStringPtrCStringPtr,
+                SignalPairOfCStringPtrCStringPtr
+            >.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_map_string_string_identity(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try StringMapReturnConverter<
+                StringConverter, SignalOwnedBufferOfMaxAlignedPairOfCStringPtrCStringPtr,
+                SignalPairOfCStringPtrCStringPtr
+            >.convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_MapStringString_to_string(
+        x: [String: String],
+    ) throws -> String {
+        try StringMapArgConverter<
+            StringConverter, SignalBorrowedSliceOfPairOfCStringPtrCStringPtr, SignalPairOfCStringPtrCStringPtr
+        >.convertArgBorrowed(x) { xFfi in
+            var rawOutput = StringConverter.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_map_string_string_to_string(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try StringConverter.convertReturn(consuming: rawOutput)
+        }
+
+    }
     internal static func TESTING_conversion_OptionalBytes_identity(
         x: Data?,
     ) throws -> Data? {
@@ -4810,6 +5638,78 @@ internal enum NativeTestingNice {
             var rawOutput = StringConverter.emptyFfiReturn()
             try checkError(
                 SignalFfi.signal_testing_conversion_optional_string_to_string(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try StringConverter.convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_PairStringMySimpleTestEnum_identity(
+        x: (String, MySimpleTestEnum),
+    ) throws -> (String, MySimpleTestEnum) {
+        try PairOfArgConverter<
+            StringConverter, DerivedArgConverterMySimpleTestEnum, SignalPairOfCStringPtrMySimpleTestEnumFfiArg
+        >.convertArgBorrowed(x) { xFfi in
+            var rawOutput = PairOfResultConverter<
+                StringConverter, DerivedReturnConverterMySimpleTestEnum, SignalPairOfCStringPtrMySimpleTestEnumFfiResult
+            >.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_pair_string_my_simple_test_enum_identity(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try PairOfResultConverter<
+                StringConverter, DerivedReturnConverterMySimpleTestEnum, SignalPairOfCStringPtrMySimpleTestEnumFfiResult
+            >.convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_PairStringMySimpleTestEnum_to_string(
+        x: (String, MySimpleTestEnum),
+    ) throws -> String {
+        try PairOfArgConverter<
+            StringConverter, DerivedArgConverterMySimpleTestEnum, SignalPairOfCStringPtrMySimpleTestEnumFfiArg
+        >.convertArgBorrowed(x) { xFfi in
+            var rawOutput = StringConverter.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_pair_string_my_simple_test_enum_to_string(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try StringConverter.convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_PairStringString_identity(
+        x: (String, String),
+    ) throws -> (String, String) {
+        try PairOfArgConverter<StringConverter, StringConverter, SignalPairOfCStringPtrCStringPtr>.convertArgBorrowed(x)
+        { xFfi in
+            var rawOutput = PairOfResultConverter<StringConverter, StringConverter, SignalPairOfCStringPtrCStringPtr>
+                .emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_pair_string_string_identity(
+                    &rawOutput,
+                    xFfi,
+                )
+            )
+            return try PairOfResultConverter<StringConverter, StringConverter, SignalPairOfCStringPtrCStringPtr>
+                .convertReturn(consuming: rawOutput)
+        }
+
+    }
+    internal static func TESTING_conversion_PairStringString_to_string(
+        x: (String, String),
+    ) throws -> String {
+        try PairOfArgConverter<StringConverter, StringConverter, SignalPairOfCStringPtrCStringPtr>.convertArgBorrowed(x)
+        { xFfi in
+            var rawOutput = StringConverter.emptyFfiReturn()
+            try checkError(
+                SignalFfi.signal_testing_conversion_pair_string_string_to_string(
                     &rawOutput,
                     xFfi,
                 )
