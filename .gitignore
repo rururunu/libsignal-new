@@ -38,3 +38,6 @@ java/server/src/main/resources/*.dll
 Brewfile.lock.json
 
 __pycache__
+
+# Simulator static libraries are distributed in the XCFramework ZIP.
+/prebuilt/**/ios/LibSignalFfi.xcframework/*-simulator/*.a
