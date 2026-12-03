@@ -138,7 +138,7 @@ impl ConnectionManager {
         remote_config: HashMap<String, Arc<str>>,
         build_variant: BuildVariant,
     ) -> Self {
-        log::info!("Initializing connection manager for {}...", &environment);
+        log::info!("Initializing connection manager for {}...", environment);
         let mut env = environment.env();
         if let Some(chat_host) = chat_host {
             let without_scheme = chat_host
@@ -157,15 +157,14 @@ impl ConnectionManager {
                 Box::leak(format!("/{path_prefix}").into_boxed_str())
             };
 
-            for config in [&mut env.chat_domain_config] {
-                config.connect.hostname = hostname;
-                config.connect.path_prefix = path_prefix;
-                // Set httpw_version to Http1_1 to ensure compatibility with custom chat_cost
-                config.connect.http_version = Some(HttpVersion::Http1_1);
-                config.connect.cert = RootCertificates::Native;
-                config.ip_v4 = &[];
-                config.ip_v6 = &[];
-            }
+            let config = &mut env.chat_domain_config;
+            config.connect.hostname = hostname;
+            config.connect.path_prefix = path_prefix;
+            // Set httpw_version to Http1_1 to ensure compatibility with custom chat_cost
+            config.connect.http_version = Some(HttpVersion::Http1_1);
+            config.connect.cert = RootCertificates::Native;
+            config.ip_v4 = &[];
+            config.ip_v6 = &[];
         }
         Self::new_from_static_environment(env, user_agent, remote_config, build_variant)
     }
@@ -407,13 +406,12 @@ mod test {
             BuildVariant::Production,
         );
 
-        for config in [&cm.env.chat_domain_config] {
-            assert_eq!(config.connect.hostname, expected_hostname);
-            assert_eq!(config.connect.path_prefix, expected_path_prefix);
-            assert!(matches!(config.connect.cert, RootCertificates::Native));
-            assert!(config.ip_v4.is_empty());
-            assert!(config.ip_v6.is_empty());
-        }
+        let config = &cm.env.chat_domain_config;
+        assert_eq!(config.connect.hostname, expected_hostname);
+        assert_eq!(config.connect.path_prefix, expected_path_prefix);
+        assert!(matches!(config.connect.cert, RootCertificates::Native));
+        assert!(config.ip_v4.is_empty());
+        assert!(config.ip_v6.is_empty());
     }
 
     #[test_case(
