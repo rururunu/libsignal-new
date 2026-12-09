@@ -54,6 +54,7 @@ allprojects {
 task makeJniLibrariesDesktop(type:Exec) {
   group = 'Rust'
   description = 'Build the JNI libraries'
+  onlyIf { !rootProject.hasProperty('skipJniBuild') }
 
   def debugLevelLogsFlag = project.hasProperty('debugLevelLogs') ? ['--debug-level-logs'] : []
   def jniTypeTaggingFlag = project.hasProperty('jniTypeTagging') ? ['--jni-type-tagging'] : []
@@ -66,6 +67,7 @@ task makeJniLibrariesDesktop(type:Exec) {
 task makeJniLibrariesServer(type:Exec) {
   group = 'Rust'
   description = 'Build the JNI libraries'
+  onlyIf { !rootProject.hasProperty('skipJniBuild') }
 
   def debugLevelLogsFlag = project.hasProperty('debugLevelLogs') ? ['--debug-level-logs'] : []
   def jniTypeTaggingFlag = project.hasProperty('jniTypeTagging') ? ['--jni-type-tagging'] : []

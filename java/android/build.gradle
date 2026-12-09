@@ -139,6 +139,7 @@ String[] archsFromProperty(String prop) {
 task makeJniLibraries(type:Exec) {
     group = 'Rust'
     description = 'Build the JNI libraries for Android'
+    onlyIf { !rootProject.hasProperty('skipJniBuild') }
 
     def archs = archsFromProperty('androidArchs') ?: ['android']
     def debugLevelLogsFlag = project.hasProperty('debugLevelLogs') ? ['--debug-level-logs'] : []
