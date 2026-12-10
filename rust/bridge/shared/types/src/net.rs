@@ -160,7 +160,8 @@ impl ConnectionManager {
             let config = &mut env.chat_domain_config;
             config.connect.hostname = hostname;
             config.connect.path_prefix = path_prefix;
-            config.connect.http_version = Some(HttpVersion::Http2);
+            // Set http_version to Http1_1 to ensure compatibility with custom chat host
+            config.connect.http_version = Some(HttpVersion::Http1_1);
             config.connect.cert = RootCertificates::Native;
             config.ip_v4 = &[];
             config.ip_v6 = &[];
