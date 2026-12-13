@@ -1,0 +1,8 @@
+8ac4b4ee49a665eca83d7a3f2fe92d9ac84a6a560160777aceff1f87977f69ce  ./desktop/darwin-x64/prebuilds/@signalapp+libsignal-client.node
+990fbb3a96fa58c31201edf4ef2b8c449431a4530f28d7a292c3d6f2fb68ea50  ./desktop/signalapp-libsignal-client-0.106.1.tgz
+4605633014a53a532aaeafd22a4022c45f323225d00155fc755563d783448282  ./desktop/darwin-arm64/prebuilds/@signalapp+libsignal-client.node
+d395640feb96eb2fef61af9993338f0462c50cd11c134ff39219d914b4edad9e  ./ios/LibSignalFfi.xcframework.zip
+41891c6b0133fbe40d6ef681097b4d38cf6f6cb9fe7e836c41c5c5097d6f36be  ./ios/swift-checksum.txt
+0895a159b4282d866c5a7f329ddf2d6d12efa8ea3e080663969920bf9c7deab4  ./ios/LibSignalFfi.xcframework/ios-arm64/libsignal_ffi.a
+8b212662b193f213e499aa03973e3230dd35d6ef265981e01af09a0b2e64a6b1  ./ios/LibSignalFfi.xcframework/Info.plist
+dcb8e41fb317c99391523a0a5d62640b444d279d48b800df580f73ca195adda9  ./build-info.txt

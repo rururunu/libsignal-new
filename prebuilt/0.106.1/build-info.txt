@@ -1,0 +1,15 @@
+version=0.106.1
+commit=c0a8063533aa2867260bb10cf40b375f4a02c4ec
+mode=ios
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo 1.98.1 (797e8a9bc 2026-08-05)
+Python 3.13.5
+Xcode 27.0
+Build version 27A266a
+工作区状态（含未提交修改；本记录不是源码备份）：
+?? BUILD-PREBUILT.zh-CN.md
+?? build-prebuilt-macos.sh
+?? prebuilt/

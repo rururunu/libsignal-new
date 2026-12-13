@@ -1,17 +1,13 @@
 # Prevent auto-merging of generated acknowledgment files
 acknowledgments/acknowledgments.* -merge -text
 acknowledgments/acknowledgments.*.hbs merge text=auto
-
 # Treat encrypted and unencrypted message backup files as binary
 **/*.binproto binary
 **/*.binproto.encrypted binary
-
 # Avoid Windows line-endings for files compared literally.
 **/*.expected.json text eol=lf
-
 **/*.kt.in linguist-language=Kotlin
 **/*.ts.in linguist-language=TypeScript
-
 java/client/src/main/java/org/signal/libsignal/internal/NativeNice.kt linguist-generated
 java/client/src/test/java/org/signal/libsignal/internal/NativeTestingNice.kt linguist-generated
 java/shared/java/org/signal/libsignal/internal/Native.kt linguist-generated
@@ -22,3 +18,7 @@ swift/Sources/LibSignalClient/NativeNice.swift linguist-generated
 swift/Sources/SignalFfi/signal_ffi_testing.h linguist-generated
 swift/Sources/SignalFfi/signal_ffi.h linguist-generated
 swift/Tests/LibSignalClientTests/NativeTestingNice.swift linguist-generated
+prebuilt/**/*.a filter=lfs diff=lfs merge=lfs -text
+prebuilt/**/*.node filter=lfs diff=lfs merge=lfs -text
+prebuilt/**/*.zip filter=lfs diff=lfs merge=lfs -text
+prebuilt/**/*.tgz filter=lfs diff=lfs merge=lfs -text
