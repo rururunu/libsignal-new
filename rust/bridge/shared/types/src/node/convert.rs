@@ -15,19 +15,21 @@ use std::slice;
 use itertools::Itertools as _;
 use libsignal_account_keys::{AccountEntropyPool, InvalidAccountEntropyPool};
 use libsignal_net_chat::api::UploadForm;
-use libsignal_net_chat::api::keys::DeviceSpecifier;
+use libsignal_net_chat::grpc::keys::DeviceSpecifier;
 use libsignal_net_chat::stream_util::BulkPolledStreamTerminationReason;
 use neon::types::JsBigInt;
 use paste::paste;
 use zkgroup::ZkGroupDeserializationFailure;
 use zkgroup::groups::GroupSendFullToken;
+use zkgroup::profiles::ProfileKeyVersion;
 
 use super::*;
 use crate::crypto::RandomNumberGenerator;
 use crate::io::{InputStream, SyncInputStream};
 use crate::message_backup::MessageBackupValidationOutcome;
 use crate::net::chat::{
-    ChatListener, NodeChatListener, NodeProvisioningListener, PreKeysResponse, ProvisioningListener,
+    ChatListener, NodeChatListener, NodeProvisioningListener, PreKeysResponse,
+    ProvisioningListener, ReceiptLevelHashMap,
 };
 use crate::protocol::StrictPreKeyId;
 use crate::protocol::storage::{
@@ -36,7 +38,7 @@ use crate::protocol::storage::{
 };
 use crate::support::{
     Array, AsType, BridgeHandleRef, BridgeVec, BridgedCallbacks, DisplayIntLabel,
-    FixedLengthBincodeSerializable, Serialized, extend_lifetime,
+    FixedLengthBincodeSerializable, Serialized, U31, U53, U63, extend_lifetime,
 };
 
 #[cfg(feature = "metadata")]
@@ -570,7 +572,12 @@ macro_rules! nice_service_id_result_converter {
                 TsReturnConverter {
                     nice_type: $ts.into(),
                     ffi_type: <$typ as ResultTypeInfo>::register_ts_ffi_type(ctx),
-                    converter_function: format!("{}.parseFromServiceIdFixedWidthBinary", $ts),
+                    // Wrapped in a closure rather than passed as a bare method reference,
+                    // because the method relies on `this` and may be handed to e.g. `liftNull`.
+                    converter_function: format!(
+                        "((__bytes: Bytes) => {}.parseFromServiceIdFixedWidthBinary(__bytes))",
+                        $ts
+                    ),
                 }
             }
         }
@@ -700,6 +707,16 @@ impl SimpleArgTypeInfo for DeviceSpecifier {
     }
     register_ts_ffi_type!("number");
 }
+#[cfg(feature = "metadata")]
+impl NiceArgConverter for DeviceSpecifier {
+    fn register_ts_arg_converter(_ctx: &mut TsMetadataContext) -> TsArgConverter {
+        TsArgConverter {
+            nice_type: "DeviceSpecifier".to_owned(),
+            ffi_type: "number".to_owned(),
+            converter_function: "deviceSpecifierArgConverter".to_owned(),
+        }
+    }
+}
 
 impl CallbackResultTypeInfo for PreKeyRecord {
     type ResultType = DefaultJsBox<JsBoxContentsFor<PreKeyRecord>>;
@@ -809,6 +826,29 @@ impl NiceArgConverter for DeviceId {
     }
 }
 
+impl<'a> ResultTypeInfo<'a> for IdentityKey {
+    type ResultType = <PublicKey as ResultTypeInfo<'a>>::ResultType;
+
+    fn convert_into(self, cx: &mut Cx<'a>) -> JsResult<'a, Self::ResultType> {
+        self.into_public_key().convert_into(cx)
+    }
+
+    #[cfg(feature = "metadata")]
+    fn register_ts_ffi_type(ctx: &mut TsMetadataContext) -> String {
+        <PublicKey as ResultTypeInfo<'a>>::register_ts_ffi_type(ctx)
+    }
+}
+#[cfg(feature = "metadata")]
+impl NiceResultConverter for IdentityKey {
+    fn register_ts_result_converter(_ctx: &mut TsMetadataContext) -> TsReturnConverter {
+        TsReturnConverter {
+            nice_type: "EcKeys.PublicKey".into(),
+            ffi_type: "PublicKey".into(),
+            converter_function: "EcKeys.PublicKey._fromNativeHandle".into(),
+        }
+    }
+}
+
 impl<T> SimpleArgTypeInfo for StrictPreKeyId<T>
 where
     T: From<u32> + 'static,
@@ -896,7 +936,7 @@ macro_rules! zkgroup_serialize_type {
                 TsReturnConverter {
                     nice_type: format!("zkgroup.{}", $cls),
                     ffi_type: "Bytes".to_string(),
-                    converter_function: format!("((x) => new zkgroup.{}(x))", $cls),
+                    converter_function: format!("((x: Bytes) => new zkgroup.{}(x))", $cls),
                 }
             }
         }
@@ -929,6 +969,69 @@ zkgroup_serialize_type!(
     "DonationPermitRequestContext"
 );
 zkgroup_serialize_type!(zkgroup::donations::DonationPermit, "DonationPermit");
+zkgroup_serialize_type!(
+    zkgroup::zk_credential_key::ZkCredentialPublicKey,
+    "ZkCredentialPublicKey"
+);
+zkgroup_serialize_type!(
+    zkgroup::zk_credential_key::ZkCredentialKeyPair,
+    "ZkCredentialKeyPair"
+);
+zkgroup_serialize_type!(
+    zkgroup::avatars::AvatarUploadCredentialPresentation,
+    "AvatarUploadCredentialPresentation"
+);
+zkgroup_serialize_type!(zkgroup::profiles::ProfileKey, "ProfileKey");
+zkgroup_serialize_type!(
+    zkgroup::avatars::AvatarUploadCredential,
+    "AvatarUploadCredential"
+);
+
+impl SimpleArgTypeInfo for ProfileKeyVersion {
+    type ArgType = JsUint8Array;
+
+    fn convert_from(cx: &mut FunctionContext, foreign: Handle<Self::ArgType>) -> NeonResult<Self> {
+        ProfileKeyVersion::from_hex_bytes(foreign.as_slice(cx))
+            .or_else(|_| cx.throw_error("Invalid ProfileKeyVersion hex bytes"))
+    }
+
+    #[cfg(feature = "metadata")]
+    fn register_ts_ffi_type(_ctx: &mut TsMetadataContext) -> String {
+        "Bytes".into()
+    }
+}
+#[cfg(feature = "metadata")]
+impl NiceArgConverter for ProfileKeyVersion {
+    fn register_ts_arg_converter(_ctx: &mut TsMetadataContext) -> TsArgConverter {
+        TsArgConverter {
+            nice_type: "zkgroup.ProfileKeyVersion".into(),
+            ffi_type: "Bytes".into(),
+            converter_function: "((profileKeyVersion: zkgroup.ProfileKeyVersion) => profileKeyVersion.getContents())".to_string(),
+        }
+    }
+}
+impl<'a> ResultTypeInfo<'a> for ProfileKeyVersion {
+    type ResultType = JsUint8Array;
+
+    fn convert_into(self, cx: &mut Cx<'a>) -> JsResult<'a, Self::ResultType> {
+        JsUint8Array::from_slice(cx, &self.hex_bytes())
+    }
+
+    #[cfg(feature = "metadata")]
+    fn register_ts_ffi_type(_ctx: &mut TsMetadataContext) -> String {
+        "Bytes".into()
+    }
+}
+#[cfg(feature = "metadata")]
+impl NiceResultConverter for ProfileKeyVersion {
+    fn register_ts_result_converter(_ctx: &mut TsMetadataContext) -> TsReturnConverter {
+        TsReturnConverter {
+            nice_type: "zkgroup.ProfileKeyVersion".into(),
+            ffi_type: "Bytes".into(),
+            converter_function: "((x: Bytes) => new zkgroup.ProfileKeyVersion(x))".into(),
+        }
+    }
+}
 
 // Used for callback results.
 impl SimpleArgTypeInfo for () {
@@ -1596,6 +1699,9 @@ impl<T: NiceArgConverter, S> NiceArgConverter for HashMap<String, T, S> {
     }
 }
 
+/// Converts to an array of alternating keys and values.
+///
+/// This minimizes allocations compared to, say, an array of pairs.
 impl<'a, T: ResultTypeInfo<'a>, S> ResultTypeInfo<'a> for HashMap<String, T, S> {
     type ResultType = JsArray;
 
@@ -1625,6 +1731,44 @@ impl<T: NiceResultConverter, S> NiceResultConverter for HashMap<String, T, S> {
             ffi_type: format!("StringMapFfiContents<{}>", t.ffi_type),
             converter_function: format!(
                 "stringMapResultConverter<{}, {}>({})",
+                t.ffi_type, t.nice_type, t.converter_function
+            ),
+        }
+    }
+}
+
+/// Converts to an array of alternating keys and values.
+///
+/// This minimizes allocations compared to, say, an array of pairs.
+impl<'a, T: ResultTypeInfo<'a>> ResultTypeInfo<'a> for ReceiptLevelHashMap<T> {
+    type ResultType = JsArray;
+
+    fn convert_into(self, cx: &mut Cx<'a>) -> JsResult<'a, Self::ResultType> {
+        let out = cx.empty_array();
+        for (i, (k, v)) in (0..).zip(self) {
+            let k = JsBigInt::from_u64(cx, k);
+            let v = v.convert_into(cx)?;
+            out.prop(cx, i * 2).set(k)?;
+            out.prop(cx, i * 2 + 1).set(v)?;
+        }
+        Ok(out)
+    }
+
+    #[cfg(feature = "metadata")]
+    fn register_ts_ffi_type(ctx: &mut TsMetadataContext) -> String {
+        let t = T::register_ts_ffi_type(ctx);
+        format!("BigIntMapFfiContents<{}>", t)
+    }
+}
+#[cfg(feature = "metadata")]
+impl<T: NiceResultConverter> NiceResultConverter for ReceiptLevelHashMap<T> {
+    fn register_ts_result_converter(ctx: &mut TsMetadataContext) -> TsReturnConverter {
+        let t = T::register_ts_result_converter(ctx);
+        TsReturnConverter {
+            nice_type: format!("Map<bigint, {}>", t.nice_type),
+            ffi_type: format!("BigIntMapFfiContents<{}>", t.ffi_type),
+            converter_function: format!(
+                "bigintMapResultConverter<{}, {}>({})",
                 t.ffi_type, t.nice_type, t.converter_function
             ),
         }
@@ -1768,6 +1912,36 @@ impl<'a> ResultTypeInfo<'a> for i64 {
 }
 nice_identity_result_converter!(i64);
 
+impl<'a> ResultTypeInfo<'a> for U31 {
+    type ResultType = JsNumber;
+
+    fn convert_into(self, cx: &mut Cx<'a>) -> JsResult<'a, Self::ResultType> {
+        Ok(cx.number(f64::from(self)))
+    }
+    register_ts_ffi_type!("number");
+}
+nice_identity_result_converter!(U31);
+
+impl<'a> ResultTypeInfo<'a> for U53 {
+    type ResultType = JsNumber;
+
+    fn convert_into(self, cx: &mut Cx<'a>) -> JsResult<'a, Self::ResultType> {
+        Ok(cx.number(f64::from(self)))
+    }
+    register_ts_ffi_type!("number");
+}
+nice_identity_result_converter!(U53);
+
+impl<'a> ResultTypeInfo<'a> for U63 {
+    type ResultType = JsBigInt;
+
+    fn convert_into(self, cx: &mut Cx<'a>) -> JsResult<'a, Self::ResultType> {
+        u64::from(self).convert_into(cx)
+    }
+    register_ts_ffi_type!("bigint");
+}
+nice_identity_result_converter!(U63);
+
 impl<'a> ResultTypeInfo<'a> for String {
     type ResultType = JsString;
     fn convert_into(self, cx: &mut Cx<'a>) -> NeonResult<Handle<'a, Self::ResultType>> {
@@ -1836,6 +2010,7 @@ impl<'a> ResultTypeInfo<'a> for libsignal_protocol::Pni {
     }
     register_ts_ffi_type!("Bytes");
 }
+nice_service_id_result_converter!(Pni, "Pni");
 
 /// Converts `None` to `null`, passing through all other values.
 impl<'a, T: ResultTypeInfo<'a>> ResultTypeInfo<'a> for Option<T> {
@@ -1872,6 +2047,22 @@ impl<'a> ResultTypeInfo<'a> for Vec<u8> {
     register_ts_ffi_type!("Bytes");
 }
 nice_identity_result_converter!(Vec<u8>);
+
+impl<'a> ResultTypeInfo<'a> for Vec<U53> {
+    // We can't really get an "efficient" bridging for this type.
+    // - Uint32Array is too small, obviously
+    // - BigUint64Array would work, but the use of U53 as the bridging type suggests use as `number`
+    // - Float64Array is compatible with `number` and guarantees a contiguous buffer,
+    //   but has restricted operations.
+    // - Array<number> is probably slightly worse than Float64Array in terms of allocation,
+    //   but offers the most flexibility for the caller.
+    type ResultType = JsArray;
+    fn convert_into(self, cx: &mut Cx<'a>) -> NeonResult<Handle<'a, Self::ResultType>> {
+        BridgeVec::<U53>::from(self).convert_into(cx)
+    }
+    register_ts_ffi_type!("Array<number>");
+}
+nice_identity_result_converter!(Vec<U53>);
 
 impl<'a> ResultTypeInfo<'a> for bytes::Bytes {
     type ResultType = JsUint8Array;
@@ -2072,6 +2263,16 @@ impl<'a> ResultTypeInfo<'a> for PreKeysResponse {
         Ok(obj)
     }
     register_ts_ffi_type!("PreKeysResponse");
+}
+#[cfg(feature = "metadata")]
+impl NiceResultConverter for PreKeysResponse {
+    fn register_ts_result_converter(_ctx: &mut TsMetadataContext) -> TsReturnConverter {
+        TsReturnConverter {
+            nice_type: "PreKeys".to_owned(),
+            ffi_type: "PreKeysResponse".to_owned(),
+            converter_function: "preKeysReturnConverter".to_owned(),
+        }
+    }
 }
 
 impl<'a, const LEN: usize> ResultTypeInfo<'a> for [u8; LEN] {

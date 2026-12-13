@@ -250,6 +250,19 @@ internal struct AciConverter: NiceArgConverter, NiceReturnConverter {
     typealias FfiReturn = ServiceIdStorage
 }
 
+internal struct PniConverter: NiceReturnConverter {
+    static func emptyFfiReturn() -> ServiceIdStorage {
+        return ServiceIdConverter.emptyFfiReturn()
+    }
+
+    static func convertReturn(consuming value: ServiceIdStorage) throws -> Pni {
+        return try Pni.parseFrom(fixedWidthBinary: value)
+    }
+
+    typealias NiceReturn = Pni
+    typealias FfiReturn = ServiceIdStorage
+}
+
 internal struct BridgeHandleRefConverter<Ptr: SignalMutPointer, T: NativeHandleOwner<Ptr>>: NiceArgConverter {
     typealias NiceArg = T
     typealias FfiArg = Ptr.ConstPointer
@@ -669,6 +682,32 @@ internal enum FixedByteArrayConverter<Helper: FixedByteArrayHelper>: NiceArgConv
     typealias FfiReturn = Helper.Ffi
 }
 
+internal enum OptionalFixedByteArrayConverter<Helper: FixedByteArrayHelper>: NiceArgConverter {
+    typealias Inner = FixedByteArrayConverter<Helper>
+    typealias NiceArg = Data?
+    typealias FfiArg = Inner.FfiArg
+    typealias KeepAlive = Inner.KeepAlive
+
+    static func convertArg(_ arg: Data?) -> (FfiArg, KeepAlive?) {
+        if let arg {
+            return Inner.convertArg(arg)
+        } else {
+            return (nil, nil)
+        }
+    }
+
+    static func convertArgBorrowed<Result>(
+        _ arg: Data?,
+        _ thunk: (FfiArg) throws -> Result
+    ) rethrows -> Result {
+        if let arg {
+            return try Inner.convertArgBorrowed(arg, thunk)
+        } else {
+            return try thunk(nil)
+        }
+    }
+}
+
 internal enum UuidNiceConverter: NiceArgConverter, NiceReturnConverter {
     static func convertArg(_ arg: UUID) -> (SignalUuid, Never?) {
         (SignalUuid(bytes: arg.uuid), nil)
@@ -813,6 +852,41 @@ internal enum ServiceIdKindConverter: NiceArgConverter {
     }
 }
 
+internal enum DeviceSpecifierConverter: NiceArgConverter {
+    typealias NiceArg = DeviceSpecifier
+    typealias FfiArg = Int32
+    typealias KeepAlive = Never
+
+    static func convertArg(_ arg: DeviceSpecifier) -> (Int32, Never?) {
+        switch arg {
+        case .allDevices: (-1, nil)
+        case .specificDevice(let id): (Int32(id.rawValue), nil)
+        }
+    }
+
+    static func convertArgBorrowed<Result>(_ arg: DeviceSpecifier, _ thunk: (Int32) throws -> Result) rethrows -> Result
+    {
+        try thunk(convertArg(arg).0)
+    }
+}
+
+internal enum PreKeysResponseConverter: NiceReturnConverter {
+    typealias NiceReturn = (IdentityKey, [PreKeyBundle])
+    typealias FfiReturn = SignalFfiPreKeysResponse
+
+    static func emptyFfiReturn() -> FfiReturn {
+        .init()
+    }
+
+    static func convertReturn(consuming value: FfiReturn) throws -> NiceReturn {
+        let publicKey = PublicKey(owned: NonNull(value.identity_key)!)
+        let preKeysRaw = UnsafeBufferPointer(start: value.pre_key_bundles.base, count: value.pre_key_bundles.length)
+        let preKeys = preKeysRaw.map { PreKeyBundle(owned: NonNull($0)!) }
+        signal_free_outer_buffer_list_of_prekey_bundles(value.pre_key_bundles)
+        return (IdentityKey(publicKey: publicKey), preKeys)
+    }
+}
+
 internal enum StringMapArgConverter<
     ValueConverter: NiceArgConverter,
     BorrowedSlice: SignalBorrowedSliceOf,
@@ -871,5 +945,95 @@ where
         var out: NiceReturn = Dictionary(minimumCapacity: value.buffer().count)
         try InnerConverter.convertReturnForEach(consuming: value) { out[$0.0] = $0.1 }
         return out
+    }
+}
+
+internal enum ProfileKeyVersionArgConverter<Inner: NiceArgConverter>: NiceArgConverter where Inner.NiceArg == Data {
+    typealias NiceArg = ProfileKeyVersion
+    typealias FfiArg = Inner.FfiArg
+    typealias KeepAlive = Inner.KeepAlive
+
+    static func convertArg(_ arg: ProfileKeyVersion) -> (Inner.FfiArg, Inner.KeepAlive?) {
+        Inner.convertArg(arg.serialize())
+    }
+
+    static func convertArgBorrowed<Result>(
+        _ arg: ProfileKeyVersion,
+        _ thunk: (Inner.FfiArg) throws -> Result
+    ) rethrows -> Result {
+        try Inner.convertArgBorrowed(arg.serialize(), thunk)
+    }
+}
+
+internal enum ProfileKeyVersionReturnConverter<Inner: NiceReturnConverter>: NiceReturnConverter
+where Inner.NiceReturn == Data {
+    typealias NiceReturn = ProfileKeyVersion
+    typealias FfiReturn = Inner.FfiReturn
+
+    static func emptyFfiReturn() -> FfiReturn {
+        Inner.emptyFfiReturn()
+    }
+
+    static func convertReturn(consuming value: FfiReturn) throws -> NiceReturn {
+        try ProfileKeyVersion(contents: try Inner.convertReturn(consuming: value))
+    }
+}
+
+internal enum IdentityKeyResultConverter<Inner: NiceReturnConverter>: NiceReturnConverter
+where Inner.NiceReturn == PublicKey {
+    typealias NiceReturn = IdentityKey
+    typealias FfiReturn = Inner.FfiReturn
+
+    static func emptyFfiReturn() -> Inner.FfiReturn {
+        Inner.emptyFfiReturn()
+    }
+
+    static func convertReturn(consuming value: Inner.FfiReturn) throws -> IdentityKey {
+        IdentityKey(publicKey: try Inner.convertReturn(consuming: value))
+    }
+}
+
+internal enum IntMapReturnConverter<
+    ValueConverter: NiceReturnConverter,
+    Buffer: SignalOwnedBufferOfMaxAligned,
+    PairType: SignalPairOf
+>: NiceReturnConverter
+where
+    Buffer.Element == PairType,
+    PairType.First: FixedWidthInteger & DefaultInit,
+    PairType.Second == ValueConverter.FfiReturn
+{
+    typealias InnerConverter = ArrayReturnConverter<
+        PairOfResultConverter<IdentityResultConverter<PairType.First>, ValueConverter, PairType>, Buffer
+    >
+    typealias NiceReturn = [PairType.First: ValueConverter.NiceReturn]
+    typealias FfiReturn = InnerConverter.FfiReturn
+
+    static func emptyFfiReturn() -> InnerConverter.FfiReturn {
+        InnerConverter.emptyFfiReturn()
+    }
+
+    static func convertReturn(
+        consuming value: FfiReturn
+    ) throws -> [PairType.First: ValueConverter.NiceReturn] {
+        var out: NiceReturn = Dictionary(minimumCapacity: value.buffer().count)
+        try InnerConverter.convertReturnForEach(consuming: value) { out[$0.0] = $0.1 }
+        return out
+    }
+}
+
+internal enum NonHighBitConverter<T: FixedWidthInteger>: NiceReturnConverter {
+    typealias NiceReturn = T?
+    typealias FfiReturn = T
+
+    static func emptyFfiReturn() -> T {
+        .zero
+    }
+
+    static func convertReturn(consuming value: T) throws -> T? {
+        if value.leadingZeroBitCount == 0 {
+            return nil
+        }
+        return value
     }
 }

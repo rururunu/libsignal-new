@@ -136,10 +136,14 @@ String[] archsFromProperty(String prop) {
     findProperty(prop)?.split(',')?.findAll { it != '' }?.collect { 'android-' + it }
 }
 
+// Read at configuration time. onlyIf runs at execution time, and the configuration
+// cache rejects touching rootProject from that closure.
+def buildJniLibraries = !gradle.startParameter.projectProperties.containsKey('skipJniBuild')
+
 task makeJniLibraries(type:Exec) {
     group = 'Rust'
     description = 'Build the JNI libraries for Android'
-    onlyIf { !rootProject.hasProperty('skipJniBuild') }
+    onlyIf { buildJniLibraries }
 
     def archs = archsFromProperty('androidArchs') ?: ['android']
     def debugLevelLogsFlag = project.hasProperty('debugLevelLogs') ? ['--debug-level-logs'] : []
