@@ -189,7 +189,7 @@ impl WsConnection for chat::ChatConnection {
             .get(message)
             .unwrap_or(&chat::GrpcOverride::UseGrpc)
         {
-            chat::GrpcOverride::UseGrpc => self.shared_h2_connection(),
+            chat::GrpcOverride::UseGrpc => self.grpc_channel(),
             chat::GrpcOverride::UseWs => None,
         }
     }

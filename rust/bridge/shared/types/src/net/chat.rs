@@ -30,12 +30,15 @@ use libsignal_net::chat::{
     self, ChatConnection, ConnectError, ConnectionInfo, DebugInfo as ChatServiceDebugInfo,
     LanguageList, Request, Response as ChatResponse, SendError, UnauthenticatedChatHeaders,
 };
-use libsignal_net::connect_state::ConnectionResources;
+use libsignal_net::connect_state::{ConnectionResources, ServiceName};
 use libsignal_net::env::constants::{CHAT_PROVISIONING_PATH, CHAT_WEBSOCKET_PATH};
+use libsignal_net::infra::http_client::Http2Connector;
 use libsignal_net::infra::route::{
-    DirectOrProxyMode, DirectOrProxyModeDiscriminants, DirectOrProxyProvider, RouteProvider,
-    RouteProviderExt, TcpRoute, TlsRoute, UnresolvedHttpsServiceRoute,
+    ConnectError as RouteConnectError, DirectOrProxyMode, DirectOrProxyModeDiscriminants,
+    DirectOrProxyProvider, HttpVersion, RouteProvider, RouteProviderExt, TcpRoute, TlsRoute,
+    UnresolvedHttpsServiceRoute,
 };
+use libsignal_net::infra::timeouts::TimeoutOr;
 use libsignal_net::infra::tcp_ssl::InvalidProxyConfig;
 use libsignal_net::infra::{EnableDomainFronting, EnforceMinimumTls, OverrideNagleAlgorithm};
 use libsignal_net_chat::api::backups::BackupAuthCredentialRejected;
@@ -176,11 +179,7 @@ impl UnauthenticatedChatConnection {
         let MaybeChatConnection::Running(inner) = &*guard else {
             panic!("listener was not set")
         };
-        Unauth(
-            inner
-                .shared_h2_connection()
-                .expect("requires an H2 connection"),
-        )
+        Unauth(inner.grpc_channel().expect("requires an H2 connection"))
     }
 
     pub fn blocking_require_grpc(
@@ -190,11 +189,7 @@ impl UnauthenticatedChatConnection {
         let MaybeChatConnection::Running(inner) = &*guard else {
             panic!("listener was not set")
         };
-        Unauth(
-            inner
-                .shared_h2_connection()
-                .expect("requires an H2 connection"),
-        )
+        Unauth(inner.grpc_channel().expect("requires an H2 connection"))
     }
 }
 
@@ -319,11 +314,7 @@ impl AuthenticatedChatConnection {
         let MaybeChatConnection::Running(inner) = &*guard else {
             panic!("listener was not set")
         };
-        AuthConn(
-            inner
-                .shared_h2_connection()
-                .expect("requires an H2 connection"),
-        )
+        AuthConn(inner.grpc_channel().expect("requires an H2 connection"))
     }
 }
 
@@ -568,6 +559,9 @@ async fn establish_chat_connection(
     };
 
     let chat_connect = &env.chat_domain_config.connect;
+    // HTTP/1.1 chat has no shared HTTP/2 session, so gRPC needs its own connection.
+    let open_dedicated_grpc = connection_manager.grpc_connect.is_some()
+        || chat_connect.http_version == Some(HttpVersion::Http1_1);
     let connection_resources = ConnectionResources {
         connect_state: connect,
         dns_resolver,
@@ -606,7 +600,8 @@ async fn establish_chat_connection(
         chat_ws_config.post_request_interface_check_timeout = Duration::from_millis(timeout_millis);
     }
 
-    ChatConnection::start_connect_with(
+    let headers_for_grpc = headers.clone();
+    let mut pending = ChatConnection::start_connect_with(
         connection_resources,
         env.chat_domain_config.connect.service,
         route_provider,
@@ -642,7 +637,64 @@ async fn establish_chat_connection(
         }
         Err(e) => log::warn!("failed to connect {kind} chat: {e}"),
     })
-    .await
+    .await?;
+
+    // An explicit gRPC URL is its own HTTP/2 target. Otherwise an HTTP/1.1
+    // websocket has no shared HTTP/2 session, so gRPC uses the chat host.
+    // The path prefix stays on the request so a proxy can route a canary, then
+    // strip it before the request reaches the gRPC server.
+    if open_dedicated_grpc {
+        log::info!("connecting {kind} gRPC over a separate HTTP/2 connection");
+        let grpc_routes =
+            make_dedicated_grpc_route_provider(connection_manager, enforce_minimum_tls)?;
+        let grpc_resources = ConnectionResources {
+            connect_state: connect,
+            dns_resolver,
+            network_change_event: &network_change_event_tx.subscribe(),
+            confirmation_header_name: None,
+        };
+        match grpc_resources
+            .connect_h2(
+                ServiceName("chat-grpc"),
+                grpc_routes,
+                Http2Connector::<libsignal_net::chat::GrpcBody>::new(),
+                kind,
+            )
+            .await
+        {
+            Ok((mut client, _route_info)) => {
+                client.set_default_per_request_headers(ChatConnection::headers_for_grpc_requests(
+                    headers_for_grpc,
+                    user_agent,
+                ));
+                pending.attach_dedicated_grpc(client);
+                log::info!("connected {kind} gRPC over HTTP/2");
+            }
+            Err(error) => {
+                let error = map_dedicated_grpc_connect_error(error);
+                log::warn!("failed to connect {kind} gRPC: {error}");
+                pending.disconnect().await;
+                return Err(error);
+            }
+        }
+    }
+
+    Ok(pending)
+}
+
+fn map_dedicated_grpc_connect_error(
+    error: TimeoutOr<RouteConnectError<libsignal_net::infra::http_client::HttpConnectError>>,
+) -> ConnectError {
+    match error {
+        TimeoutOr::Timeout {
+            attempt_duration: _,
+        } => ConnectError::Timeout,
+        TimeoutOr::Other(RouteConnectError::AllAttemptsFailed)
+        | TimeoutOr::Other(RouteConnectError::FatalConnect {
+            error: _,
+            failure_for_all_routes: _,
+        }) => ConnectError::AllAttemptsFailed,
+    }
 }
 
 fn make_route_provider(
@@ -673,6 +725,55 @@ fn make_route_provider(
 
     let inner = chat_connect.route_provider_with_options(
         enable_domain_fronting,
+        enforce_minimum_tls,
+        OverrideNagleAlgorithm::OverrideToOff,
+    );
+    Ok(DirectOrProxyProvider {
+        inner,
+        mode: proxy_mode,
+    })
+}
+
+/// HTTP/2 routes for the dedicated gRPC connection.
+///
+/// Uses `grpc_connect` when the caller passed a gRPC URL. Otherwise the chat
+/// host is reused with HTTP/2. `path_prefix` (for example `/v20261203`) stays
+/// on the request so a proxy can choose among several gRPC backends, then
+/// strip it before `grpc_pass`. The server still registers `/package.Service/Method`.
+fn make_dedicated_grpc_route_provider(
+    connection_manager: &ConnectionManager,
+    enforce_minimum_tls: EnforceMinimumTls,
+) -> Result<
+    DirectOrProxyProvider<
+        impl RouteProvider<
+            Route = UnresolvedHttpsServiceRoute<
+                TlsRoute<TcpRoute<libsignal_net::infra::route::UnresolvedHost>>,
+            >,
+        > + use<>,
+    >,
+    ConnectError,
+> {
+    let ConnectionManager {
+        env,
+        transport_connector,
+        ..
+    } = connection_manager;
+
+    let proxy_mode: DirectOrProxyMode = (&*transport_connector.lock().expect("not poisoned"))
+        .try_into()
+        .map_err(|InvalidProxyConfig| ConnectError::InvalidConnectionConfiguration)?;
+
+    let chat_connect = match &connection_manager.grpc_connect {
+        Some(grpc_connect) => grpc_connect.clone(),
+        None => {
+            let mut chat_connect = env.chat_domain_config.connect.clone();
+            chat_connect.http_version = Some(HttpVersion::Http2);
+            chat_connect
+        }
+    };
+
+    let inner = chat_connect.route_provider_with_options(
+        EnableDomainFronting::No,
         enforce_minimum_tls,
         OverrideNagleAlgorithm::OverrideToOff,
     );

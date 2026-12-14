@@ -59,13 +59,16 @@ public class Net {
 
     /// Creates a new `Net` instance that enables interacting with services in the given Signal environment.
     ///
-    /// `chatHost` may be a hostname or an HTTP(S) URL with a path prefix.
+    /// `chatHost` and `grpcHost` may each be a hostname or an HTTP(S) URL with a path prefix.
+    /// `grpcHost` is the HTTP/2 target for gRPC, for example `https://grpc.yuxuan.xyz/v20261203`.
+    /// When `grpcHost` is nil, gRPC uses `chatHost`.
     public init(
         env: Environment,
         userAgent: String,
         buildVariant: BuildVariant,
         remoteConfig: [String: String] = [:],
-        chatHost: String? = nil
+        chatHost: String? = nil,
+        grpcHost: String? = nil
     ) {
         self.environment = env
         self.asyncContext = TokioAsyncContext()
@@ -74,7 +77,8 @@ public class Net {
             userAgent: userAgent,
             remoteConfig: remoteConfig,
             buildVariant: buildVariant,
-            chatHost: chatHost
+            chatHost: chatHost,
+            grpcHost: grpcHost
         )
     }
 
@@ -471,20 +475,24 @@ internal class ConnectionManager: NativeHandleOwner<SignalMutPointerConnectionMa
         userAgent: String,
         remoteConfig: [String: String],
         buildVariant: Net.BuildVariant,
-        chatHost: String?
+        chatHost: String?,
+        grpcHost: String?
     ) {
         let handle = remoteConfig.withBridgedStringMap { remoteConfig in
             failOnError {
                 try chatHost.withCString { chatHost in
-                    try invokeFnReturningValueByPointer(.init()) {
-                        signal_connection_manager_new(
-                            $0,
-                            env.rawValue,
-                            userAgent,
-                            remoteConfig,
-                            buildVariant.rawValue,
-                            chatHost
-                        )
+                    try grpcHost.withCString { grpcHost in
+                        try invokeFnReturningValueByPointer(.init()) {
+                            signal_connection_manager_new(
+                                $0,
+                                env.rawValue,
+                                userAgent,
+                                remoteConfig,
+                                buildVariant.rawValue,
+                                chatHost,
+                                grpcHost
+                            )
+                        }
                     }
                 }
             }

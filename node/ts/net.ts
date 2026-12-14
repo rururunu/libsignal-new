@@ -131,6 +131,12 @@ export type NetConstructorOptions = Readonly<
       userAgent: string;
       /** A custom chat hostname or HTTP(S) URL with a path prefix. */
       chatHost?: string;
+      /**
+       * HTTP(S) URL for the separate HTTP/2 gRPC connection, including any
+       * version path prefix. Example: `https://grpc.yuxuan.xyz/v20261203`.
+       * When omitted, gRPC uses `chatHost`.
+       */
+      grpcHost?: string;
       remoteConfig?: Map<string, string>;
       buildVariant?: BuildVariant;
     }
@@ -205,6 +211,7 @@ export class Net {
         env,
         userAgent,
         chatHost = null,
+        grpcHost = null,
         remoteConfig = new Map<string, string>(),
         buildVariant = BuildVariant.Production,
       } = options;
@@ -214,7 +221,8 @@ export class Net {
           userAgent,
           new BridgedStringMap(remoteConfig),
           buildVariant,
-          chatHost
+          chatHost,
+          grpcHost
         )
       );
     }

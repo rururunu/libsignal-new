@@ -66,7 +66,7 @@ async fn main() -> anyhow::Result<()> {
     #[allow(unused)]
     let grpc_connection = Unauth(
         chat_connection
-            .shared_h2_connection()
+            .grpc_channel()
             .expect("H2 connection available"),
     );
     #[allow(unused)]

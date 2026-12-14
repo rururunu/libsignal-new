@@ -62,7 +62,7 @@ impl AnyTransport {
             Transport::Grpc => Some(KtOverGrpc {
                 connection: chat
                     .0
-                    .shared_h2_connection()
+                    .grpc_channel()
                     .expect("chat connection provides HTTP/2"),
                 offer_compression: false,
             }),

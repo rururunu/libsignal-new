@@ -2274,7 +2274,8 @@ type NativeFunctions = {
     user_agent: string,
     remote_config: Wrapper<BridgedStringMap>,
     build_variant: number,
-    chat_host: string | null
+    chat_host: string | null,
+    grpc_host: string | null
   ) => ConnectionManager;
   ConnectionManager_on_network_change: (
     connection_manager: Wrapper<ConnectionManager>

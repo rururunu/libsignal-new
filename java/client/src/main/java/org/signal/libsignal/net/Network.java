@@ -105,9 +105,26 @@ public class Network {
       Map<String, String> remoteConfig,
       BuildVariant buildVariant,
       String chatHost) {
+    this(env, userAgent, remoteConfig, buildVariant, chatHost, null);
+  }
+
+  /**
+   * Creates a network instance with separate chat and gRPC hosts.
+   *
+   * <p>Each value may be a hostname or an HTTP(S) URL with a path prefix. {@code grpcHost} is the
+   * HTTP/2 target for gRPC, for example {@code https://grpc.yuxuan.xyz/v20261203}. When it is
+   * null, gRPC uses {@code chatHost}.
+   */
+  public Network(
+      Environment env,
+      String userAgent,
+      Map<String, String> remoteConfig,
+      BuildVariant buildVariant,
+      String chatHost,
+      String grpcHost) {
     this.tokioAsyncContext = new TokioAsyncContext();
     this.connectionManager =
-        new ConnectionManager(env, userAgent, remoteConfig, buildVariant, chatHost);
+        new ConnectionManager(env, userAgent, remoteConfig, buildVariant, chatHost, grpcHost);
   }
 
   /**
@@ -412,13 +429,14 @@ public class Network {
         String userAgent,
         Map<String, String> remoteConfig,
         BuildVariant buildVariant,
-        String chatHost) {
+        String chatHost,
+        String grpcHost) {
       super(
           new BridgedStringMap(remoteConfig)
               .guardedMap(
                   map ->
                       Native.ConnectionManager_new(
-                          env.value, userAgent, map, buildVariant.value, chatHost)));
+                          env.value, userAgent, map, buildVariant.value, chatHost, grpcHost)));
       this.environment = env;
     }
 

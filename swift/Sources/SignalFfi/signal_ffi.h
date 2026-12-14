@@ -5548,7 +5548,8 @@ SignalFfiError* signal_connection_manager_new(
   const int8_t* user_agent,
   SignalMutPointerBridgedStringMap remote_config,
   uint8_t build_variant,
-  const int8_t* chat_host
+  const int8_t* chat_host,
+  const int8_t* grpc_host
 );
 SignalFfiError* signal_connection_manager_on_network_change(
   SignalConstPointerConnectionManager connection_manager

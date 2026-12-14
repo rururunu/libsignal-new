@@ -1109,6 +1109,7 @@ internal object Native {
     remoteConfig: ObjectHandle,
     buildVariant: Int,
     chatHost: String?,
+    grpcHost: String?,
   ): ObjectHandle
 
   @JvmStatic

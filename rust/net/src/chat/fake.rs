@@ -163,6 +163,7 @@ impl ChatConnection {
                 listener,
             ),
             connection_info,
+            dedicated_grpc_connection: None,
             grpc_overrides: HashMap::from_iter(
                 grpc_overrides
                     .into_iter()

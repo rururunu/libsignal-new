@@ -170,6 +170,14 @@ pub struct ConnectionInfo {
 pub struct ChatConnection {
     inner: self::ws::Chat,
     connection_info: ConnectionInfo,
+    /// HTTP/2 client used for gRPC when the chat websocket is not itself HTTP/2.
+    ///
+    /// Official Signal servers multiplex gRPC onto the websocket's HTTP/2 session
+    /// (`shared_h2_connection`). A custom host that speaks HTTP/1.1 for the
+    /// websocket (so it can traverse a CDN) cannot do that, so gRPC is opened
+    /// as its own HTTP/2 connection. The target comes from the caller's gRPC
+    /// URL when one was provided, including its path prefix.
+    dedicated_grpc_connection: Option<Http2Client<GrpcBody>>,
     grpc_overrides: HashMap<&'static str, GrpcOverride>,
     offer_compression_for_key_transparency: bool,
     self_aci: Option<libsignal_core::Aci>,
@@ -188,6 +196,8 @@ pub enum GrpcOverride {
 pub struct PendingChatConnection {
     connection: WebSocketStream<Box<dyn WebSocketTransportStream>>,
     shared_h2_connection: Option<Http2Client<GrpcBody>>,
+    /// Independent HTTP/2 gRPC client. Set when the websocket is not HTTP/2.
+    dedicated_grpc_connection: Option<Http2Client<GrpcBody>>,
     connect_response_headers: http::HeaderMap,
     ws_config: ws::Config,
     route_info: RouteInfo,
@@ -203,7 +213,7 @@ pub struct PendingChatConnection {
 /// separate H2 requests, with the exception of `receive_stories` (which is not relevant to every
 /// request). If you add a header here, consider whether it needs to be attached to every request or
 /// only the initial connection, and modify `start_connect_with_transport` appropriately.
-#[cfg_attr(test, derive(Clone))]
+#[derive(Clone)]
 pub struct AuthenticatedChatHeaders {
     pub aci: libsignal_core::Aci,
     pub device_id: libsignal_core::DeviceId,
@@ -219,12 +229,13 @@ pub struct AuthenticatedChatHeaders {
 /// separate H2 requests. If you add a header here, consider whether it needs to be attached to
 /// every request or only the initial connection, and modify `start_connect_with_transport`
 /// appropriately.
+#[derive(Clone)]
 pub struct UnauthenticatedChatHeaders {
     pub languages: LanguageList,
 }
 
 /// Headers to include on connections and requests when communicating with chat-server.
-#[derive(derive_more::From)]
+#[derive(Clone, derive_more::From)]
 pub enum ChatHeaders {
     Auth(AuthenticatedChatHeaders),
     Unauth(UnauthenticatedChatHeaders),
@@ -371,6 +382,7 @@ impl ChatConnection {
         Ok(PendingChatConnection {
             connection: stream,
             shared_h2_connection,
+            dedicated_grpc_connection: None,
             connect_response_headers: response_headers,
             route_info,
             self_aci,
@@ -378,6 +390,24 @@ impl ChatConnection {
             network_change_event: network_change_event_for_established_connection,
             log_tag,
         })
+    }
+
+    /// Headers attached to every request on a gRPC HTTP/2 connection.
+    ///
+    /// Matches the websocket handshake headers, except `x-signal-receive-stories`,
+    /// which is request-specific.
+    pub fn headers_for_grpc_requests(
+        headers: Option<ChatHeaders>,
+        user_agent: &UserAgent,
+    ) -> HeaderMap {
+        let mut headers = HeaderMap::from_iter(
+            headers
+                .into_iter()
+                .flat_map(ChatHeaders::iter_headers)
+                .chain([user_agent.as_header()]),
+        );
+        headers.remove(ReceiveStories::HEADER_NAME);
+        headers
     }
 
     pub fn finish_connect(
@@ -390,6 +420,7 @@ impl ChatConnection {
         let PendingChatConnection {
             connection,
             shared_h2_connection,
+            dedicated_grpc_connection,
             connect_response_headers,
             ws_config,
             route_info,
@@ -403,6 +434,7 @@ impl ChatConnection {
                 route_info,
                 transport_info: transport_info.clone(),
             },
+            dedicated_grpc_connection,
             inner: ws::Chat::new(
                 tokio_runtime,
                 connection,
@@ -433,6 +465,9 @@ impl ChatConnection {
     }
 
     pub async fn disconnect(&self) {
+        if let Some(h2) = self.dedicated_grpc_connection.clone() {
+            h2.disconnect_all();
+        }
         self.inner.disconnect().await
     }
 
@@ -442,6 +477,17 @@ impl ChatConnection {
 
     pub fn shared_h2_connection(&self) -> Option<Http2Client<GrpcBody>> {
         self.inner.shared_h2_connection()
+    }
+
+    /// gRPC client for this chat connection.
+    ///
+    /// Prefers the dedicated HTTP/2 connection opened beside an HTTP/1.1
+    /// websocket. Falls back to the websocket's shared HTTP/2 session when the
+    /// chat server multiplexes both on one connection.
+    pub fn grpc_channel(&self) -> Option<Http2Client<GrpcBody>> {
+        self.dedicated_grpc_connection
+            .clone()
+            .or_else(|| self.shared_h2_connection())
     }
 
     pub fn grpc_overrides(&self) -> &HashMap<&'static str, GrpcOverride> {
@@ -465,7 +511,14 @@ impl PendingChatConnection {
         }
     }
 
+    pub fn attach_dedicated_grpc(&mut self, client: Http2Client<GrpcBody>) {
+        self.dedicated_grpc_connection = Some(client);
+    }
+
     pub async fn disconnect(&mut self) {
+        if let Some(h2) = self.dedicated_grpc_connection.take() {
+            h2.disconnect_all();
+        }
         if let Some(h2) = self.shared_h2_connection.take() {
             // There shouldn't have been any requests yet while the connection is still Pending, but
             // just in case.

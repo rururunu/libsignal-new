@@ -104,7 +104,7 @@ async fn main() -> anyhow::Result<()> {
             ],
         )
         .await?;
-        grpc_connection = chat_connection.shared_h2_connection().map(Unauth);
+        grpc_connection = chat_connection.grpc_channel().map(Unauth);
         ws_connection = Some(Unauth(chat_connection));
     }
 

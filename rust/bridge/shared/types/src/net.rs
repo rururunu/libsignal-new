@@ -4,17 +4,18 @@
 //
 
 use std::collections::HashMap;
+use std::num::NonZeroU16;
 use std::panic::RefUnwindSafe;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use libsignal_core::LogSafeDisplay as _;
 use libsignal_net::connect_state::{
-    ConnectState, ConnectionResources, DefaultConnectorFactory, PreconnectingFactory,
+    ConnectState, ConnectionResources, DefaultConnectorFactory, PreconnectingFactory, ServiceName,
     SUGGESTED_CONNECT_CONFIG, SUGGESTED_TLS_PRECONNECT_LIFETIME,
 };
 use libsignal_net::enclave::AnyEnclaveEndpoint;
-use libsignal_net::env::{Env, StaticIpOrder, UserAgent};
+use libsignal_net::env::{ConnectionConfig, Env, StaticIpOrder, UserAgent};
 use libsignal_net::infra::certs::RootCertificates;
 use libsignal_net::infra::dns::DnsResolver;
 use libsignal_net::infra::route::{
@@ -126,47 +127,90 @@ pub struct ConnectionManager {
     transport_connector: std::sync::Mutex<TcpSslConnector>,
     most_recent_network_change: std::sync::Mutex<Instant>,
     network_change_event_tx: ::tokio::sync::watch::Sender<()>,
+    /// Separate HTTP/2 target for gRPC. `None` means gRPC uses the chat host.
+    grpc_connect: Option<ConnectionConfig>,
 }
 
 impl RefUnwindSafe for ConnectionManager {}
+
+struct ParsedServiceUrl {
+    hostname: &'static str,
+    port: Option<NonZeroU16>,
+    path_prefix: &'static str,
+}
+
+fn parse_service_url(url: &str) -> ParsedServiceUrl {
+    let without_scheme = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .unwrap_or(url);
+    let (host_and_port, path) = without_scheme
+        .split_once('/')
+        .map_or((without_scheme, ""), |(host_and_port, path)| {
+            (host_and_port, path.trim_end_matches('/'))
+        });
+    let (hostname, port) = match host_and_port.rsplit_once(':') {
+        Some((host, port_str)) if !host.is_empty() && !host.contains(':') => {
+            match port_str.parse::<u16>().ok().and_then(NonZeroU16::new) {
+                Some(port) => (host, Some(port)),
+                None => (host_and_port, None),
+            }
+        }
+        _ => (host_and_port, None),
+    };
+    let path_prefix: &'static str = if path.is_empty() {
+        ""
+    } else {
+        Box::leak(format!("/{path}").into_boxed_str())
+    };
+    ParsedServiceUrl {
+        hostname: Box::leak(hostname.to_owned().into_boxed_str()),
+        port,
+        path_prefix,
+    }
+}
 
 impl ConnectionManager {
     pub fn new(
         environment: Environment,
         user_agent: &str,
         chat_host: Option<String>,
+        grpc_host: Option<String>,
         remote_config: HashMap<String, Arc<str>>,
         build_variant: BuildVariant,
     ) -> Self {
         log::info!("Initializing connection manager for {}...", environment);
         let mut env = environment.env();
         if let Some(chat_host) = chat_host {
-            let without_scheme = chat_host
-                .strip_prefix("https://")
-                .or_else(|| chat_host.strip_prefix("http://"))
-                .unwrap_or(&chat_host);
-            let (hostname, path_prefix) = without_scheme
-                .split_once('/')
-                .map_or((without_scheme, ""), |(hostname, path)| {
-                    (hostname, path.trim_end_matches('/'))
-                });
-            let hostname: &'static str = Box::leak(hostname.to_owned().into_boxed_str());
-            let path_prefix: &'static str = if path_prefix.is_empty() {
-                ""
-            } else {
-                Box::leak(format!("/{path_prefix}").into_boxed_str())
-            };
-
+            let parsed = parse_service_url(&chat_host);
             let config = &mut env.chat_domain_config;
-            config.connect.hostname = hostname;
-            config.connect.path_prefix = path_prefix;
+            config.connect.hostname = parsed.hostname;
+            config.connect.path_prefix = parsed.path_prefix;
+            if let Some(port) = parsed.port {
+                config.connect.port = port;
+            }
             // Set http_version to Http1_1 to ensure compatibility with custom chat host
             config.connect.http_version = Some(HttpVersion::Http1_1);
             config.connect.cert = RootCertificates::Native;
             config.ip_v4 = &[];
             config.ip_v6 = &[];
         }
-        Self::new_from_static_environment(env, user_agent, remote_config, build_variant)
+        let mut manager =
+            Self::new_from_static_environment(env, user_agent, remote_config, build_variant);
+        if let Some(grpc_host) = grpc_host {
+            let parsed = parse_service_url(&grpc_host);
+            let mut connect = manager.env.chat_domain_config.connect.clone();
+            connect.service = ServiceName("chat-grpc");
+            connect.hostname = parsed.hostname;
+            connect.path_prefix = parsed.path_prefix;
+            if let Some(port) = parsed.port {
+                connect.port = port;
+            }
+            connect.http_version = Some(HttpVersion::Http2);
+            connect.cert = RootCertificates::Native;
+            manager.grpc_connect = Some(connect);
+        }
+        manager
     }
 
     pub fn new_from_static_environment(
@@ -204,6 +248,7 @@ impl ConnectionManager {
             transport_connector,
             most_recent_network_change: Instant::now().into(),
             network_change_event_tx,
+            grpc_connect: None,
         }
     }
 
@@ -388,6 +433,7 @@ mod test {
             env,
             "test-user-agent",
             None,
+            None,
             Default::default(),
             BuildVariant::Production,
         );
@@ -409,6 +455,7 @@ mod test {
             Environment::Prod,
             "test-user-agent",
             Some(chat_host.to_owned()),
+            None,
             Default::default(),
             BuildVariant::Production,
         );
@@ -419,6 +466,31 @@ mod test {
         assert!(matches!(config.connect.cert, RootCertificates::Native));
         assert!(config.ip_v4.is_empty());
         assert!(config.ip_v6.is_empty());
+        assert!(cm.grpc_connect.is_none());
+    }
+
+    #[test]
+    fn custom_grpc_host_is_independent_of_chat_host() {
+        let cm = ConnectionManager::new(
+            Environment::Prod,
+            "test-user-agent",
+            Some("https://chat.example.com/ws-version".to_owned()),
+            Some("https://grpc.example.com:8443/v20261203".to_owned()),
+            Default::default(),
+            BuildVariant::Production,
+        );
+
+        let chat = &cm.env.chat_domain_config.connect;
+        assert_eq!(chat.hostname, "chat.example.com");
+        assert_eq!(chat.path_prefix, "/ws-version");
+        assert_eq!(chat.http_version, Some(HttpVersion::Http1_1));
+
+        let grpc = cm.grpc_connect.as_ref().expect("grpc host");
+        assert_eq!(grpc.hostname, "grpc.example.com");
+        assert_eq!(grpc.port.get(), 8443);
+        assert_eq!(grpc.path_prefix, "/v20261203");
+        assert_eq!(grpc.http_version, Some(HttpVersion::Http2));
+        assert!(matches!(grpc.cert, RootCertificates::Native));
     }
 
     #[test_case(
@@ -441,6 +513,7 @@ mod test {
         let cm = ConnectionManager::new(
             env,
             "test-user-agent",
+            None,
             None,
             Default::default(),
             BuildVariant::Production,
@@ -472,6 +545,7 @@ mod test {
             Environment::Prod,
             "test-user-agent",
             None,
+            None,
             Default::default(),
             BuildVariant::Production,
         );
@@ -499,6 +573,7 @@ mod test {
             Environment::Prod,
             "test-user-agent",
             None,
+            None,
             Default::default(),
             BuildVariant::Production,
         );
@@ -516,6 +591,7 @@ mod test {
         let cm = ConnectionManager::new(
             Environment::Prod,
             "test-user-agent",
+            None,
             None,
             Default::default(),
             BuildVariant::Production,
@@ -536,6 +612,7 @@ mod test {
         let cm = ConnectionManager::new(
             Environment::Prod,
             "test-user-agent",
+            None,
             None,
             Default::default(),
             BuildVariant::Production,
@@ -582,6 +659,7 @@ mod test {
             Environment::Staging,
             "test-user-agent",
             None,
+            None,
             Default::default(),
             BuildVariant::Production,
         );
@@ -598,6 +676,7 @@ mod test {
         let cm = ConnectionManager::new(
             Environment::Staging,
             "test-user-agent",
+            None,
             None,
             Default::default(),
             BuildVariant::Production,
