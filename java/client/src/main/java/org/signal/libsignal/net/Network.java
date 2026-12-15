@@ -112,8 +112,8 @@ public class Network {
    * Creates a network instance with separate chat and gRPC hosts.
    *
    * <p>Each value may be a hostname or an HTTP(S) URL with a path prefix. {@code grpcHost} is the
-   * HTTP/2 target for gRPC, for example {@code https://grpc.yuxuan.xyz/v20261203}. When it is
-   * null, gRPC uses {@code chatHost}.
+   * HTTP/2 target for gRPC, for example {@code https://grpc.yuxuan.xyz/v20261203}. When it is null,
+   * gRPC uses {@code chatHost}.
    */
   public Network(
       Environment env,
